@@ -1,5 +1,7 @@
 package com.clawd.pet
 
+import com.clawd.pet.rust.TgSnapshot
+
 /**
  * Общая логика тамагочи: затухание по реальному времени.
  * Используется и активностью, и оверлей-сервисом, чтобы питомец «чувствовал»
@@ -12,7 +14,39 @@ object Tg {
     /** Сутки без ухода — всё в ноль, даже во сне. Спать вечно больше нельзя. */
     const val NEGLECT_MS = 24L * 60_000L * 60L
 
+    /**
+     * Затухание через Rust-ядро, когда оно включено и доступно;
+     * иначе — Kotlin-реализация ниже.
+     */
     fun applyDecay(prefs: Prefs) {
+        if (prefs.rustCore) {
+            val snapshot = TgSnapshot(
+                hunger = prefs.tgHunger,
+                mood = prefs.tgMood,
+                energy = prefs.tgEnergy,
+                health = prefs.tgHealth,
+                sleeping = prefs.tgSleeping,
+                alive = prefs.tgAlive,
+                updatedAt = prefs.tgUpdatedAt,
+                lastCare = prefs.tgLastCare,
+            )
+            val result = RustCore.decay(snapshot, System.currentTimeMillis())
+            if (result != null) {
+                if (result.changed) {
+                    val s = result.state
+                    prefs.batchTg(
+                        s.hunger, s.mood, s.energy, s.health,
+                        s.sleeping, s.alive, s.updatedAt, s.lastCare,
+                    )
+                }
+                return
+            }
+            // .so недоступна на этом ABI: молча откатываемся на Kotlin.
+        }
+        applyDecayKotlin(prefs)
+    }
+
+    private fun applyDecayKotlin(prefs: Prefs) {
         val now = System.currentTimeMillis()
         val stored = prefs.tgUpdatedAt
         if (stored == 0L) {

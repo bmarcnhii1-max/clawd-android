@@ -102,6 +102,11 @@ class Prefs(context: Context) {
 
     fun positionSaved(): Boolean = posX != Int.MIN_VALUE && posY != Int.MIN_VALUE
 
+    /** Ядро на Rust включено. По умолчанию выключено до проверки на устройстве. */
+    var rustCore: Boolean
+        get() = sp.getBoolean("rust_core", false)
+        set(value) = sp.edit().putBoolean("rust_core", value).apply()
+
     /**
      * Атомарная запись: один edit().apply() вместо серии одиночных.
      * Используется Tg.applyDecay, чтобы убийство процесса между полями

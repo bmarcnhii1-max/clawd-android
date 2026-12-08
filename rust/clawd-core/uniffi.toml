@@ -1,0 +1,5 @@
+[bindings.kotlin]
+package_name = "com.clawd.pet.rust"
+cdylib_name = "clawd_core"
+android = true
+android_library_mode = "cdylib"
