@@ -391,6 +391,39 @@
                 android:textSize="10sp" />
         </LinearLayout>
 
+        <!-- Мини-игры: ряд 3 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnTgGame9"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:background="@drawable/ripple_soft"
+                android:elevation="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/text"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/btnTgGame10"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/ripple_soft"
+                android:elevation="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/text"
+                android:textSize="10sp" />
+        </LinearLayout>
+
         <!-- Вторая жизнь -->
         <LinearLayout
             android:id="@+id/tgReviveBox"

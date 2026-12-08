@@ -14,6 +14,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -21,6 +22,10 @@ import android.widget.Toast
 import java.security.MessageDigest
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.clawd.pet.rust.FlipOutcome
+import com.clawd.pet.rust.JumpHandle
+import com.clawd.pet.rust.JumpState
+import com.clawd.pet.rust.PairsHandle
 
 class TamagotchiActivity : Activity() {
 
@@ -61,6 +66,8 @@ class TamagotchiActivity : Activity() {
     private lateinit var btnGame6: Button
     private lateinit var btnGame7: Button
     private lateinit var btnGame8: Button
+    private lateinit var btnGame9: Button
+    private lateinit var btnGame10: Button
     private lateinit var reviveBox: View
     private lateinit var tvHint: TextView
     private lateinit var etCode: EditText
@@ -107,6 +114,8 @@ class TamagotchiActivity : Activity() {
         btnGame6 = findViewById(R.id.btnTgGame6)
         btnGame7 = findViewById(R.id.btnTgGame7)
         btnGame8 = findViewById(R.id.btnTgGame8)
+        btnGame9 = findViewById(R.id.btnTgGame9)
+        btnGame10 = findViewById(R.id.btnTgGame10)
         reviveBox = findViewById(R.id.tgReviveBox)
         tvHint = findViewById(R.id.tvTgHint)
         etCode = findViewById(R.id.etTgCode)
@@ -125,6 +134,8 @@ class TamagotchiActivity : Activity() {
         btnGame6.setOnClickListener { openGame(6) }
         btnGame7.setOnClickListener { openGame(7) }
         btnGame8.setOnClickListener { openGame(8) }
+        btnGame9.setOnClickListener { openGame(9) }
+        btnGame10.setOnClickListener { openGame(10) }
         btnRevive.setOnClickListener { revive() }
         draw()
     }
@@ -223,6 +234,8 @@ class TamagotchiActivity : Activity() {
             6 -> gameBeat()
             7 -> gameMoment()
             8 -> gameMirror()
+            9 -> gameJump()
+            10 -> gamePairs()
         }
     }
 
@@ -990,6 +1003,187 @@ class TamagotchiActivity : Activity() {
         showDialog(dlg)
     }
 
+    /** Игра 9 «Прыжок»: перепрыгни 6 препятствий. Логика и физика — в Rust-ядре. */
+    private fun gameJump() {
+        val ti = I18n.t(lang)
+        val (root, status, dlg) = newGameShell(
+            ti["tg_game_jump"] as String,
+            ti["tg_jump_rule"] as String,
+            ti["tg_close"] as String,
+        )
+        val field = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(220),
+            ).apply { topMargin = dp(8) }
+            isClickable = true
+        }
+        root.addView(field, 2)
+        val pet = PetPreviewView(this).apply {
+            setPet(prefs.color, prefs.size)
+            setMode(PetPreviewView.MODE_ALIVE)
+            setRunning(true)
+            isClickable = false
+            layoutParams = FrameLayout.LayoutParams(dp(80), dp(80), Gravity.BOTTOM or Gravity.START).apply {
+                marginStart = dp(40)
+            }
+        }
+        field.addView(pet)
+        val obstacleViews = ArrayList<View>()
+        val game = JumpHandle(System.currentTimeMillis())
+        val density = resources.displayMetrics.density
+        // 2dp на мировую единицу: прыжок виден целиком в поле 220dp.
+        fun px(units: Int): Float = units * 2f * density
+        var over = false
+        var jumpQueued = false
+        var loop: Runnable? = null
+        fun finish(win: Boolean) {
+            if (over) return
+            over = true
+            loop?.let { handler.removeCallbacks(it) }
+            prefs.tgEnergy = (prefs.tgEnergy - 1).coerceAtLeast(0)
+            if (win) prefs.tgMood = (prefs.tgMood + 3).coerceAtMost(Tg.MAX)
+            prefs.tgUpdatedAt = System.currentTimeMillis()
+            Toast.makeText(
+                this,
+                if (win) ti["tg_jump_win"] as String else ti["tg_jump_lose"] as String,
+                Toast.LENGTH_SHORT,
+            ).show()
+            if (win) PetSounds.chirp(this)
+            dlg.dismiss()
+            draw()
+        }
+        val gameLoop = object : Runnable {
+            override fun run() {
+                if (over) return
+                val f = game.step(jumpQueued)
+                jumpQueued = false
+                pet.translationY = -px(f.petY)
+                while (obstacleViews.size < f.obstacles.size) {
+                    obstacleViews.add(View(this@TamagotchiActivity).apply {
+                        setBackgroundColor(accent())
+                        field.addView(this)
+                    })
+                }
+                for (i in obstacleViews.indices) {
+                    val v = obstacleViews[i]
+                    if (i < f.obstacles.size) {
+                        val o = f.obstacles[i]
+                        v.visibility = View.VISIBLE
+                        v.translationX = px(o.x)
+                        v.layoutParams = FrameLayout.LayoutParams(
+                            px(o.width).toInt(), px(18).toInt(), Gravity.BOTTOM or Gravity.START,
+                        )
+                    } else {
+                        v.visibility = View.GONE
+                    }
+                }
+                status.text = (ti["tg_jump_score"] as String).format(f.score)
+                when (f.state) {
+                    JumpState.WON -> finish(true)
+                    JumpState.LOST -> finish(false)
+                    JumpState.RUNNING -> handler.postDelayed(this, 33L)
+                }
+            }
+        }
+        loop = gameLoop
+        field.setOnTouchListener { _, ev ->
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) jumpQueued = true
+            true
+        }
+        dlg.setOnDismissListener {
+            over = true
+            loop?.let { handler.removeCallbacks(it) }
+        }
+        showDialog(dlg)
+        handler.post(gameLoop)
+    }
+
+    /** Игра 10 «Пары»: открой все 6 пар. Колода и правила — в Rust-ядре. */
+    private fun gamePairs() {
+        val ti = I18n.t(lang)
+        val (root, status, dlg) = newGameShell(
+            ti["tg_game_pairs"] as String,
+            ti["tg_pairs_rule"] as String,
+            ti["tg_close"] as String,
+        )
+        val glyphs = arrayOf("♥", "z", "✦", "♪", "💩", "★")
+        val game = PairsHandle(System.currentTimeMillis())
+        val cells = ArrayList<Button>()
+        val grid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) }
+        }
+        for (row in 0 until 3) {
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            for (col in 0 until 4) {
+                cells.add(Button(this).apply {
+                    text = "?"
+                    textSize = 22f
+                    layoutParams = LinearLayout.LayoutParams(0, dp(64), 1f).apply {
+                        setMargins(dp(3), dp(3), dp(3), dp(3))
+                    }
+                })
+                line.addView(cells.last())
+            }
+            grid.addView(line)
+        }
+        root.addView(grid, 2)
+        var over = false
+        var busy = false
+        var firstIndex = -1
+        fun refresh() {
+            for (i in cells.indices) {
+                val card = game.card(i.toUInt()) ?: continue
+                cells[i].text =
+                    if (card.open || card.matched) glyphs[card.kind.toInt()] else "?"
+                cells[i].isEnabled = !card.matched && !over
+            }
+            status.text = (ti["tg_pairs_moves"] as String).format(game.moves().toInt())
+        }
+        fun finish() {
+            if (over) return
+            over = true
+            prefs.tgEnergy = (prefs.tgEnergy - 1).coerceAtLeast(0)
+            prefs.tgMood = (prefs.tgMood + 3).coerceAtMost(Tg.MAX)
+            prefs.tgUpdatedAt = System.currentTimeMillis()
+            Toast.makeText(this, ti["tg_pairs_win"] as String, Toast.LENGTH_SHORT).show()
+            PetSounds.chirp(this)
+            dlg.dismiss()
+            draw()
+        }
+        fun flip(index: Int) {
+            if (over || busy) return
+            when (game.flip(index.toUInt())) {
+                FlipOutcome.FIRST -> {
+                    firstIndex = index
+                    refresh()
+                }
+                FlipOutcome.MATCH -> refresh()
+                FlipOutcome.WIN -> {
+                    refresh()
+                    finish()
+                }
+                FlipOutcome.MISMATCH -> {
+                    // Дать рассмотреть вторую карту, потом закрыть обе.
+                    busy = true
+                    cells[firstIndex].text = glyphs[game.card(firstIndex.toUInt())?.kind?.toInt() ?: 0]
+                    cells[index].text = glyphs[game.card(index.toUInt())?.kind?.toInt() ?: 0]
+                    handler.postDelayed({
+                        busy = false
+                        if (!over) refresh()
+                    }, 450L)
+                }
+                FlipOutcome.INVALID -> Unit
+            }
+        }
+        for (i in cells.indices) cells[i].setOnClickListener { flip(i) }
+        dlg.setOnDismissListener { over = true }
+        showDialog(dlg)
+        refresh()
+    }
     private fun revive() {
         val code = etCode.text?.toString()?.trim().orEmpty()
         if (code.isEmpty()) return
@@ -1092,6 +1286,8 @@ class TamagotchiActivity : Activity() {
         btnGame6.text = ti["tg_game_beat"] as String
         btnGame7.text = ti["tg_game_moment"] as String
         btnGame8.text = ti["tg_game_mirror"] as String
+        btnGame9.text = ti["tg_game_jump"] as String
+        btnGame10.text = ti["tg_game_pairs"] as String
         btnFeed.isEnabled = alive
         btnPlay.isEnabled = alive
         btnSleep.isEnabled = alive
@@ -1104,6 +1300,8 @@ class TamagotchiActivity : Activity() {
         btnGame6.isEnabled = alive
         btnGame7.isEnabled = alive
         btnGame8.isEnabled = alive
+        btnGame9.isEnabled = alive
+        btnGame10.isEnabled = alive
         btnFeed.alpha = if (alive) 1f else 0.35f
         btnPlay.alpha = if (alive) 1f else 0.35f
         btnSleep.alpha = if (alive) 1f else 0.35f
@@ -1116,6 +1314,8 @@ class TamagotchiActivity : Activity() {
         btnGame6.alpha = if (alive) 1f else 0.35f
         btnGame7.alpha = if (alive) 1f else 0.35f
         btnGame8.alpha = if (alive) 1f else 0.35f
+        btnGame9.alpha = if (alive) 1f else 0.35f
+        btnGame10.alpha = if (alive) 1f else 0.35f
         reviveBox.visibility = if (alive) View.GONE else View.VISIBLE
         tvHint.text = ti["tg_hint"] as String
         etCode.hint = ti["tg_code"] as String
