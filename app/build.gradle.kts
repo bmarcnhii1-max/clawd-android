@@ -52,6 +52,8 @@ android {
         }
         debug {
             isDebuggable = true
+            // Ставится рядом с release-версией и не затирает её данные.
+            applicationIdSuffix = ".debug"
         }
     }
 
@@ -74,4 +76,6 @@ android {
 dependencies {
     // UniFFI 0.29 грузит нативную библиотеку через JNA.
     implementation("net.java.dev.jna:jna:5.19.1@aar")
+    // Требуется сгенерированными UniFFI-биндингами (@RequiresApi).
+    implementation("androidx.annotation:annotation:1.11.0")
 }

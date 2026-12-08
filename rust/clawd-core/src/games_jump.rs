@@ -12,7 +12,7 @@ pub const OBSTACLE_H: i32 = 18;
 pub const OBSTACLE_SPEED: i32 = 4;
 pub const WIN_SCORE: i32 = 6;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum JumpState {
     Running,
     Won,
@@ -25,11 +25,16 @@ pub struct Obstacle {
     pub scored: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct ObstacleView {
+    pub x: i32,
+    pub width: i32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct JumpFrame {
     pub pet_y: i32,
-    /// (x, ширина) каждого препятствия для отрисовки.
-    pub obstacles: Vec<(i32, i32)>,
+    pub obstacles: Vec<ObstacleView>,
     pub score: i32,
     pub state: JumpState,
 }
@@ -102,7 +107,11 @@ impl JumpGame {
     fn frame(&self) -> JumpFrame {
         JumpFrame {
             pet_y: self.pet_y,
-            obstacles: self.obstacles.iter().map(|o| (o.x, OBSTACLE_W)).collect(),
+            obstacles: self
+                .obstacles
+                .iter()
+                .map(|o| ObstacleView { x: o.x, width: OBSTACLE_W })
+                .collect(),
             score: self.score,
             state: self.state,
         }

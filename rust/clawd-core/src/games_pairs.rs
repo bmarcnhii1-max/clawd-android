@@ -5,14 +5,14 @@ use crate::rng::Rng;
 pub const KINDS: usize = 6;
 pub const CARDS: usize = KINDS * 2;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct Card {
     pub kind: u8,
     pub open: bool,
     pub matched: bool,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum FlipOutcome {
     First,
     Match,
@@ -21,7 +21,7 @@ pub enum FlipOutcome {
     Invalid,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum PairsState {
     Playing,
     Won,
