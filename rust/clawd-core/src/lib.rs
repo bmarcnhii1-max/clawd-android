@@ -1,4 +1,7 @@
+uniffi::setup_scaffolding!();
+
 pub mod anim;
+pub mod ffi;
 mod rng;
 pub mod games_jump;
 pub mod games_pairs;

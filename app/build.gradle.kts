@@ -63,7 +63,15 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    defaultConfig {
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
+    }
 }
 
 dependencies {
+    // UniFFI 0.29 грузит нативную библиотеку через JNA.
+    implementation("net.java.dev.jna:jna:5.19.1@aar")
 }
