@@ -76,7 +76,7 @@ class PetPreviewView @JvmOverloads constructor(
     fun burst(kind: Int) {
         val h = preview() ?: return
         val d = resources.displayMetrics.density
-        val u = Sprite.unitDp(sizeIndex) * d
+        val u = RustCore.spriteUnitDp(sizeIndex) * d
         // До layout width/height равны 0 — Rust подставит размер сетки.
         val wu = if (width > 0 && u > 0f) width / u else 0f
         val hu = if (height > 0 && u > 0f) height / u else 0f
@@ -97,9 +97,9 @@ class PetPreviewView @JvmOverloads constructor(
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val d = resources.displayMetrics.density
-        val u = Sprite.unitDp(sizeIndex) * d
-        val bodyW = u * Sprite.GRID_W
-        val bodyH = u * Sprite.GRID_H
+        val u = RustCore.spriteUnitDp(sizeIndex) * d
+        val bodyW = u * RustCore.spriteGridW
+        val bodyH = u * RustCore.spriteGridH
         val pad = max(bodyW, bodyH) * 0.12f
         setMeasuredDimension(
             resolveSize((bodyW + pad * 2f).roundToInt(), widthSpec),
@@ -116,9 +116,9 @@ class PetPreviewView @JvmOverloads constructor(
         lastFrameMs = now
         val frame = h.frame(running, visible, colorIndex, dt)
         val d = resources.displayMetrics.density
-        val u = Sprite.unitDp(sizeIndex) * d
-        val bodyW = u * Sprite.GRID_W
-        val bodyH = u * Sprite.GRID_H
+        val u = RustCore.spriteUnitDp(sizeIndex) * d
+        val bodyW = u * RustCore.spriteGridW
+        val bodyH = u * RustCore.spriteGridH
         val ox = (width - bodyW) / 2f
         val oy = (height - bodyH) / 2f
         val bouncePx = frame.bounceUnits * u
@@ -135,7 +135,7 @@ class PetPreviewView @JvmOverloads constructor(
         }
         val zzz = frame.zzz
         if (zzz != null) {
-            paint.color = Sprite.eyeColor(colorIndex)
+            paint.color = RustCore.spriteEyeColor(colorIndex)
             paint.textSize = u * 3.2f
             paint.isFakeBoldText = true
             canvas.drawText("Z", ox + zzz.x1 * u, oy + zzz.y1 * u, paint)

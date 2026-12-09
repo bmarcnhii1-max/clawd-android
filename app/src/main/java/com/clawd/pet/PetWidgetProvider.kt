@@ -76,10 +76,10 @@ class PetWidgetProvider : AppWidgetProvider() {
 
         /** Статичный пиксельный питомец как bitmap — RemoteViews умеет только ImageView. */
         private fun petBitmap(colorIndex: Int): Bitmap {
-            val body = Sprite.bodyColor(colorIndex)
-            val eye = Sprite.eyeColor(colorIndex)
+            val body = RustCore.spriteBodyColor(colorIndex)
+            val eye = RustCore.spriteEyeColor(colorIndex)
             val cell = 6
-            val bmp = Bitmap.createBitmap(Sprite.GRID_W * cell, Sprite.GRID_H * cell, Bitmap.Config.ARGB_8888)
+            val bmp = Bitmap.createBitmap(RustCore.spriteGridW * cell, RustCore.spriteGridH * cell, Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             fun px(x0: Int, y0: Int, x1: Int, y1: Int, color: Int) {

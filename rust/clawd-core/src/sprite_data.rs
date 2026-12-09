@@ -27,6 +27,7 @@ pub const HEART_COLOR: u32 = 0xFFFF5C7A;
 pub const ZZZ_COLOR: u32 = 0xFF8FA3BF;
 pub const SPARK_COLOR: u32 = 0xFFFFC94D;
 pub const NOTE_COLOR: u32 = 0xFF6FB8FF;
+pub const STAR_COLOR: u32 = 0xFFB388FF;
 
 const HEART: [&str; 6] = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
 const ZZZ: [&str; 5] = ["XXXXX", "...X.", "..X..", ".X...", "XXXXX"];
@@ -35,6 +36,7 @@ const NOTE: [&str; 6] = ["..XXXXX", "..X...X", "..X...X", "..X...X", "XXX.XXX", 
 const POOP: [&str; 7] = [
     "....X....", "...XXo...", "..XXXXX..", ".XXXXXXo.", ".XwkXwkX.", "XXXXXXXXo", "XXXXXXXXX",
 ];
+const STAR: [&str; 6] = ["..X..", "..X..", ".XXX.", "XXXXX", ".XXX.", "..X.."];
 
 fn particle_palette(kind: &str) -> Option<u32> {
     match kind {
@@ -42,6 +44,7 @@ fn particle_palette(kind: &str) -> Option<u32> {
         "zzz" => Some(ZZZ_COLOR),
         "spark" => Some(SPARK_COLOR),
         "note" => Some(NOTE_COLOR),
+        "star" => Some(STAR_COLOR),
         _ => None,
     }
 }
@@ -92,6 +95,7 @@ pub fn particle_rows(kind: &str) -> Option<&'static [&'static str]> {
         "spark" => Some(&SPARK),
         "note" => Some(&NOTE),
         "poop" => Some(&POOP),
+        "star" => Some(&STAR),
         _ => None,
     }
 }

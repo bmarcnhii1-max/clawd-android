@@ -21,7 +21,7 @@
 
 use crate::rng::Rng;
 
-pub const RU_HELLO: &[&str] = &["Привет!", "Я Clawd!", "О, это ты!"];
+pub const RU_HELLO: &[&str] = &["Привет", "Я Clawd", "О, это ты"];
 pub const RU_IDLE: &[&str] = &[
     "Чем помочь?",
     "Хм…",
@@ -33,13 +33,13 @@ pub const RU_IDLE: &[&str] = &[
     "*оглядывается*",
     "Пишу код… шучу",
 ];
-pub const RU_TAP: &[&str] = &["Ой!", "Эй!", "Чего?", "Я тут!", "Хи!"];
-pub const RU_ANNOYED: &[&str] = &["Хватит тыкать!", "Щекотно же!", "Ну всё, обиделся", "Эй, полегче!"];
-pub const RU_PET: &[&str] = &["Мрр…", "Ещё!", "Приятно ♥", "Хи-хи", "Лучший день!", "♥♥♥"];
-pub const RU_DRAG: &[&str] = &["Ааа!", "Куда мы?", "Поставь меня!"];
-pub const RU_THROW: &[&str] = &["Уиии!", "Я лечу!", "Ваааа!"];
+pub const RU_TAP: &[&str] = &["Ой", "Эй", "Чего?", "Я тут", "Хи"];
+pub const RU_ANNOYED: &[&str] = &["Хватит тыкать", "Щекотно же", "Ну всё, обиделся", "Эй, полегче"];
+pub const RU_PET: &[&str] = &["Мрр…", "Ещё", "Приятно ♥", "Хи-хи", "Лучший день", "♥♥♥"];
+pub const RU_DRAG: &[&str] = &["Ааа", "Куда мы?", "Поставь меня"];
+pub const RU_THROW: &[&str] = &["Уиии", "Я лечу", "Ваааа"];
 pub const RU_DIZZY: &[&str] = &["Голова кружится…", "@_@", "Где я?"];
-pub const RU_WAKE: &[&str] = &["А? Что?", "Я не спал!", "*зевает*"];
+pub const RU_WAKE: &[&str] = &["А? Что?", "Я не спал", "*зевает*"];
 pub const RU_DREAM: &[&str] = &[
     "Мне снится море из пикселей…",
     "А во сне я умею летать.",
@@ -50,17 +50,17 @@ pub const RU_DREAM: &[&str] = &[
     "Снится тёплый коврик и много места.",
     "А если я — просто сон?..",
 ];
-pub const RU_JUMP: &[&str] = &["Хоп!", "Йе!", "Ура!"];
-pub const RU_DANCE: &[&str] = &["Найс бит!", "Оооо, вайб!", "Погнали!", "Ну-ка, потанцуем!", "Это мой трек!"];
-pub const RU_FLEE: &[&str] = &["Всё, ухожу!", "Хватит меня тыкать!", "Пока-пока!", "Я больше не хочу!"];
-pub const RU_SLEEP: &[&str] = &["Ухожу в сон…", "Спокойной ночи!", "*испаряюсь*"];
-pub const RU_BACK: &[&str] = &["Я вернулся!", "Скучал…", "Снова тут!"];
-pub const RU_WAVE: &[&str] = &["Привет-привет!", "Помахал!", "Эй, смотри!"];
-pub const RU_CARE: &[&str] = &["Я голодный…", "Покорми меня!", "Поиграй со мной…", "Мне одиноко…"];
-pub const RU_REMIND: &[&str] = &["Попей воды!", "Разомнись немного", "Отдых для глаз!", "Сядь ровно!", "Не забудь поесть"];
-pub const RU_SHAKE: &[&str] = &["Ой-ой-ой!", "Землетрясение!", "Ааа, держусь!", "Что это было?!"];
+pub const RU_JUMP: &[&str] = &["Хоп", "Йе", "Ура"];
+pub const RU_DANCE: &[&str] = &["Найс бит", "Оооо, вайб", "Погнали", "Ну-ка, потанцуем", "Это мой трек"];
+pub const RU_FLEE: &[&str] = &["Всё, ухожу", "Хватит меня тыкать", "Пока-пока", "Я больше не хочу"];
+pub const RU_SLEEP: &[&str] = &["Ухожу в сон…", "Спокойной ночи", "*испаряюсь*"];
+pub const RU_BACK: &[&str] = &["Я вернулся", "Скучал…", "Снова тут"];
+pub const RU_WAVE: &[&str] = &["Привет-привет", "Помахал", "Эй, смотри"];
+pub const RU_CARE: &[&str] = &["Я голодный…", "Покорми меня", "Поиграй со мной…", "Мне одиноко…"];
+pub const RU_REMIND: &[&str] = &["Попей воды", "Разомнись немного", "Отдых для глаз", "Сядь ровно", "Не забудь поесть"];
+pub const RU_SHAKE: &[&str] = &["Ой-ой-ой", "Землетрясение", "Ааа, держусь", "Что это было?"];
 
-pub const EN_HELLO: &[&str] = &["Hi!", "I'm Clawd!", "Oh, it's you!"];
+pub const EN_HELLO: &[&str] = &["Hi", "I'm Clawd", "Oh, it's you"];
 pub const EN_IDLE: &[&str] = &[
     "Need help?",
     "Hmm…",
@@ -72,13 +72,13 @@ pub const EN_IDLE: &[&str] = &[
     "*looks around*",
     "Writing code… just kidding",
 ];
-pub const EN_TAP: &[&str] = &["Ow!", "Hey!", "What?", "I'm here!", "Hehe!"];
-pub const EN_ANNOYED: &[&str] = &["Stop poking me!", "That tickles!", "Fine, I'm offended", "Hey, easy!"];
-pub const EN_PET: &[&str] = &["Purr…", "More!", "That feels nice ♥", "Hehe", "Best day ever!", "♥♥♥"];
-pub const EN_DRAG: &[&str] = &["Whoa!", "Where are we going?", "Put me down!"];
-pub const EN_THROW: &[&str] = &["Wheee!", "I'm flying!", "Ahhh!"];
+pub const EN_TAP: &[&str] = &["Ow", "Hey", "What?", "I'm here", "Hehe"];
+pub const EN_ANNOYED: &[&str] = &["Stop poking me", "That tickles", "Fine, I'm offended", "Hey, easy"];
+pub const EN_PET: &[&str] = &["Purr…", "More", "That feels nice ♥", "Hehe", "Best day ever", "♥♥♥"];
+pub const EN_DRAG: &[&str] = &["Whoa", "Where are we going?", "Put me down"];
+pub const EN_THROW: &[&str] = &["Wheee", "I'm flying", "Ahhh"];
 pub const EN_DIZZY: &[&str] = &["My head is spinning…", "@_@", "Where am I?"];
-pub const EN_WAKE: &[&str] = &["Huh? What?", "I wasn't sleeping!", "*yawns*"];
+pub const EN_WAKE: &[&str] = &["Huh? What?", "I wasn't sleeping", "*yawns*"];
 pub const EN_DREAM: &[&str] = &[
     "I dream of a sea of pixels…",
     "In my dream, I can fly.",
@@ -89,15 +89,15 @@ pub const EN_DREAM: &[&str] = &[
     "Dreaming of a warm rug and lots of space.",
     "What if I'm just a dream?..",
 ];
-pub const EN_JUMP: &[&str] = &["Hop!", "Yay!", "Woohoo!"];
-pub const EN_DANCE: &[&str] = &["Nice beat!", "This is my jam!", "Let's go!", "Dance time!", "Love this track!"];
-pub const EN_FLEE: &[&str] = &["OK, I'm leaving!", "Enough poking me!", "Bye-bye!", "I don't want this!"];
-pub const EN_SLEEP: &[&str] = &["Falling asleep…", "Good night!", "*evaporates*"];
-pub const EN_BACK: &[&str] = &["I'm back!", "Miss me?", "Here again!"];
-pub const EN_WAVE: &[&str] = &["Hi-hi!", "Waved!", "Hey, look!"];
-pub const EN_CARE: &[&str] = &["I'm hungry…", "Feed me!", "Play with me…", "I'm lonely…"];
-pub const EN_REMIND: &[&str] = &["Drink some water!", "Stretch a bit", "Rest your eyes", "Sit up straight!", "Don't skip lunch"];
-pub const EN_SHAKE: &[&str] = &["Whoa-whoa-whoa!", "Earthquake!", "Ahh, holding on!", "What was that?!"];
+pub const EN_JUMP: &[&str] = &["Hop", "Yay", "Woohoo"];
+pub const EN_DANCE: &[&str] = &["Nice beat", "This is my jam", "Let's go", "Dance time", "Love this track"];
+pub const EN_FLEE: &[&str] = &["OK, I'm leaving", "Enough poking me", "Bye-bye", "I don't want this"];
+pub const EN_SLEEP: &[&str] = &["Falling asleep…", "Good night", "*evaporates*"];
+pub const EN_BACK: &[&str] = &["I'm back", "Miss me?", "Here again"];
+pub const EN_WAVE: &[&str] = &["Hi-hi", "Waved", "Hey, look"];
+pub const EN_CARE: &[&str] = &["I'm hungry…", "Feed me", "Play with me…", "I'm lonely…"];
+pub const EN_REMIND: &[&str] = &["Drink some water", "Stretch a bit", "Rest your eyes", "Sit up straight", "Don't skip lunch"];
+pub const EN_SHAKE: &[&str] = &["Whoa-whoa-whoa", "Earthquake", "Ahh, holding on", "What was that?"];
 
 /// Все ключи категорий из карт RU и EN в Phrases.kt (одинаковый набор).
 pub const CATEGORIES: &[&str] = &[
@@ -260,8 +260,8 @@ mod tests {
 
     #[test]
     fn phrase_at_respects_bounds() {
-        assert_eq!(phrase_at("ru", "hello", 0), Some("Привет!"));
-        assert_eq!(phrase_at("ru", "hello", 2), Some("О, это ты!"));
+        assert_eq!(phrase_at("ru", "hello", 0), Some("Привет"));
+        assert_eq!(phrase_at("ru", "hello", 2), Some("О, это ты"));
         assert_eq!(phrase_at("ru", "hello", 3), None);
         assert_eq!(phrase_at("en", "hello", usize::MAX), None);
     }

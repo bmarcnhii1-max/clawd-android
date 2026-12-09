@@ -2,7 +2,11 @@ package com.clawd.pet
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.text.TextPaint
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -370,8 +374,8 @@ class TamagotchiActivity : Activity() {
             draw()
         }
         val dCatch = resources.displayMetrics.density
-        val hitHw = (Sprite.unitDp(prefs.size) * dCatch * Sprite.GRID_W / 2f + dp(12)).roundToInt()
-        val hitHh = (Sprite.unitDp(prefs.size) * dCatch * Sprite.GRID_H / 2f + dp(12)).roundToInt()
+        val hitHw = (RustCore.spriteUnitDp(prefs.size) * dCatch * RustCore.spriteGridW / 2f + dp(12)).roundToInt()
+        val hitHh = (RustCore.spriteUnitDp(prefs.size) * dCatch * RustCore.spriteGridH / 2f + dp(12)).roundToInt()
         pet.setOnTouchListener { _, e ->
             if (e.action != MotionEvent.ACTION_DOWN) return@setOnTouchListener false
             if (over) return@setOnTouchListener true
@@ -1099,7 +1103,7 @@ class TamagotchiActivity : Activity() {
         handler.post(gameLoop)
     }
 
-    /** Игра 10 «Пары»: открой все 6 пар. Колода и правила — в Rust-ядре. */
+    /** Игра 10 «Пары»: открой все 6 пар. Колода и правила — в Rust-ядре, лица карт — пиксель-паттерны. */
     private fun gamePairs() {
         val ti = I18n.t(lang)
         val (root, status, dlg) = newGameShell(
@@ -1107,9 +1111,17 @@ class TamagotchiActivity : Activity() {
             ti["tg_pairs_rule"] as String,
             ti["tg_close"] as String,
         )
-        val glyphs = arrayOf("♥", "z", "✦", "♪", "✿", "★")
+        // Лица карт — готовые Material-иконки (vector drawable), цвета как у частиц питомца.
+        val kindIcons = intArrayOf(
+            R.drawable.ic_card_heart, R.drawable.ic_card_moon, R.drawable.ic_card_spark,
+            R.drawable.ic_card_note, R.drawable.ic_card_flower, R.drawable.ic_card_star,
+        )
+        val kindTints = intArrayOf(
+            0xFFFF5C7A.toInt(), 0xFF8FA3BF.toInt(), 0xFFFFC94D.toInt(),
+            0xFF6FB8FF.toInt(), 0xFFFF9EBB.toInt(), 0xFFB388FF.toInt(),
+        )
         val game = PairsHandle(System.currentTimeMillis())
-        val cells = ArrayList<Button>()
+        val cells = ArrayList<PatternView>()
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(
@@ -1120,9 +1132,7 @@ class TamagotchiActivity : Activity() {
         for (row in 0 until 3) {
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             for (col in 0 until 4) {
-                cells.add(Button(this).apply {
-                    text = "?"
-                    textSize = 22f
+                cells.add(PatternView(this).apply {
                     layoutParams = LinearLayout.LayoutParams(0, dp(64), 1f).apply {
                         setMargins(dp(3), dp(3), dp(3), dp(3))
                     }
@@ -1138,9 +1148,13 @@ class TamagotchiActivity : Activity() {
         fun refresh() {
             for (i in cells.indices) {
                 val card = game.card(i.toUInt()) ?: continue
-                cells[i].text =
-                    if (card.open || card.matched) glyphs[card.kind.toInt()] else "?"
-                cells[i].isEnabled = !card.matched && !over
+                val v = cells[i]
+                v.iconRes = kindIcons[card.kind.toInt()]
+                v.tintColor = kindTints[card.kind.toInt()]
+                v.faceUp = card.open || card.matched
+                v.matched = card.matched
+                v.isClickable = !card.matched && !over
+                v.invalidate()
             }
             status.text = (ti["tg_pairs_moves"] as String).format(game.moves().toInt())
         }
@@ -1168,10 +1182,12 @@ class TamagotchiActivity : Activity() {
                     finish()
                 }
                 FlipOutcome.MISMATCH -> {
-                    // Дать рассмотреть вторую карту, потом закрыть обе.
+                    // Ядро уже закрыло обе карты: показываем обе ещё 450 мс вручную.
                     busy = true
-                    cells[firstIndex].text = glyphs[game.card(firstIndex.toUInt())?.kind?.toInt() ?: 0]
-                    cells[index].text = glyphs[game.card(index.toUInt())?.kind?.toInt() ?: 0]
+                    cells[firstIndex].faceUp = true
+                    cells[firstIndex].invalidate()
+                    cells[index].faceUp = true
+                    cells[index].invalidate()
                     handler.postDelayed({
                         busy = false
                         if (!over) refresh()
@@ -1339,5 +1355,44 @@ class TamagotchiActivity : Activity() {
             resources.getColor(color, theme),
         )
         valView.setTextColor(resources.getColor(R.color.muted, theme))
+    }
+}
+
+/**
+ * Лицо карты «Пар»: готовая векторная иконка (Material, drawable), рубашка — «?».
+ */
+private class PatternView(context: Context) : View(context) {
+    var iconRes: Int = 0
+    var tintColor: Int = 0xFFFFFFFF.toInt()
+    var faceUp: Boolean = false
+    var matched: Boolean = false
+
+    private val densityF = resources.displayMetrics.density
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        color = 0xFFEDEDED.toInt()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val r = 12f * densityF
+        bgPaint.color = if (faceUp) 0xFF26282E.toInt() else 0xFF3A3C42.toInt()
+        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, bgPaint)
+        if (!faceUp) {
+            textPaint.textSize = 22f * densityF
+            val y = height / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
+            canvas.drawText("?", width / 2f, y, textPaint)
+            return
+        }
+        if (iconRes == 0) return
+        val d = context.getDrawable(iconRes)?.mutate() ?: return
+        val size = (minOf(width, height) * 0.62f).toInt().coerceAtLeast(1)
+        val left = (width - size) / 2
+        val top = (height - size) / 2
+        d.setTint(tintColor)
+        d.alpha = if (matched) 140 else 255
+        d.setBounds(left, top, left + size, top + size)
+        d.draw(canvas)
     }
 }
