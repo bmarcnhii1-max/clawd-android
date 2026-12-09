@@ -56,6 +56,30 @@ pub fn apply_action(state: &mut TgState, action: TgAction, now_ms: i64) {
     }
 }
 
+/// Stat deltas for mini-game outcomes (ported from TamagotchiActivity finish/win/lose).
+/// updated_at is intentionally untouched: Kotlin sites set tgUpdatedAt per game
+/// (aim/beat/moment lose paths do not). Unknown game names are a no-op.
+pub fn game_result(state: &mut TgState, game: &str, won: bool) {
+    match (game, won) {
+        ("catch", true) | ("jump", true) | ("pairs", true) => {
+            state.energy = (state.energy - 1).max(0);
+            state.mood = (state.mood + 3).min(MAX);
+        }
+        ("catch", false) | ("jump", false) => {
+            state.energy = (state.energy - 1).max(0);
+        }
+        ("cups", true) => state.hunger = (state.hunger + 3).min(MAX),
+        ("cups", false) => state.mood = (state.mood - 1).max(0),
+        ("simon", true) | ("beat", true) => {
+            state.mood = (state.mood + 2).min(MAX);
+            state.energy = (state.energy + 1).min(MAX);
+        }
+        ("hold", true) => state.energy = (state.energy + 3).min(MAX),
+        ("aim", true) | ("mirror", true) => state.mood = (state.mood + 2).min(MAX),
+        ("moment", true) => state.hunger = (state.hunger + 3).min(MAX),
+        _ => {}
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -22,6 +22,8 @@ pub mod sprite_body;
 pub mod sprite_data;
 pub mod wallpaper;
 pub mod tg;
+pub mod secret;
+pub mod ui_strings;
 pub mod tg_actions;
 pub use anim::*;
 pub use games_jump::*;

@@ -14,3 +14,6 @@ captures/
 .gitmessage
 clawd-release.keystore
 keystore.properties
+
+# Local UI audit screenshots/notes - never commit
+unslop-audit/

@@ -74,6 +74,33 @@ pub fn core_version() -> String {
 }
 
 #[uniffi::export]
+pub fn ui_entries(lang: String) -> Vec<crate::ui_strings::UiEntry> {
+    crate::ui_strings::entries(&lang)
+}
+
+#[uniffi::export]
+pub fn secret_hash_for(lives: i32) -> String {
+    crate::secret::hash_for(lives).to_string()
+}
+
+#[uniffi::export]
+pub fn tg_worst(hunger: i32, mood: i32, energy: i32, health: i32) -> i32 {
+    hunger.min(mood).min(energy).min(health)
+}
+
+#[uniffi::export]
+pub fn tg_max() -> i32 {
+    crate::tg::MAX
+}
+
+#[uniffi::export]
+pub fn game_result(snapshot: TgSnapshot, game: String, won: bool) -> TgSnapshot {
+    let mut state = to_state(&snapshot);
+    crate::tg_actions::game_result(&mut state, &game, won);
+    from_state(&state)
+}
+
+#[uniffi::export]
 pub fn apply_decay(snapshot: TgSnapshot, now_ms: i64) -> TgDecay {
     let mut state = to_state(&snapshot);
     let before = state.clone();
@@ -808,6 +835,58 @@ mod tests {
         }
     }
 
+    #[test]
+    fn game_result_matches_kotlin_deltas() {
+        let base = snapshot();
+        let play = |game: &str, won: bool| game_result(base.clone(), game.to_string(), won);
+        let r = play("catch", true);
+        assert_eq!((r.energy, r.mood), (9, 10));
+        let r = play("catch", false);
+        assert_eq!((r.energy, r.mood), (9, 10));
+        let r = play("cups", true);
+        assert_eq!(r.hunger, 10);
+        let r = play("cups", false);
+        assert_eq!(r.mood, 9);
+        let r = play("simon", true);
+        assert_eq!((r.mood, r.energy), (10, 10));
+        let r = play("simon", false);
+        assert_eq!((r.mood, r.energy, r.hunger), (10, 10, 10));
+        let r = play("hold", true);
+        assert_eq!(r.energy, 10);
+        let r = play("aim", true);
+        assert_eq!(r.mood, 10);
+        let r = play("beat", true);
+        assert_eq!((r.mood, r.energy), (10, 10));
+        let r = play("moment", true);
+        assert_eq!(r.hunger, 10);
+        let r = play("mirror", true);
+        assert_eq!(r.mood, 10);
+        let r = play("jump", false);
+        assert_eq!((r.energy, r.mood), (9, 10));
+        let r = play("pairs", true);
+        assert_eq!((r.energy, r.mood), (9, 10));
+        let r = play("unknown", true);
+        assert_eq!(r, base);
+    }
+
+    #[test]
+    fn game_result_preserves_updated_at_and_flags() {
+        let mut s = snapshot();
+        s.updated_at = 777;
+        s.sleeping = true;
+        let r = game_result(s, "pairs".to_string(), true);
+        assert_eq!(r.updated_at, 777);
+        assert!(r.sleeping);
+    }
+
+    #[test]
+    fn ui_and_secret_exports_work() {
+        let es = ui_entries("en".to_string());
+        assert!(es.iter().any(|e| e.key == "subtitle" && e.value.starts_with("1.5.0")));
+        assert_eq!(secret_hash_for(3), crate::secret::LIFE3_HASH);
+        assert_eq!(tg_worst(5, 2, 9, 4), 2);
+        assert_eq!(tg_max(), 10);
+    }
     #[test]
     fn core_version_is_semver() {
         assert_eq!(core_version(), env!("CARGO_PKG_VERSION"));

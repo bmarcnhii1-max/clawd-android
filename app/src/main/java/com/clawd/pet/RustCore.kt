@@ -2,6 +2,12 @@ package com.clawd.pet
 
 import com.clawd.pet.rust.TgDecay
 import com.clawd.pet.rust.TgSnapshot
+import com.clawd.pet.rust.UiEntry
+import com.clawd.pet.rust.uiEntries as rustUiEntries
+import com.clawd.pet.rust.secretHashFor as rustSecretHashFor
+import com.clawd.pet.rust.tgWorst as rustTgWorst
+import com.clawd.pet.rust.tgMax as rustTgMax
+import com.clawd.pet.rust.gameResult as rustGameResult
 import com.clawd.pet.rust.`applyDecay`
 import com.clawd.pet.rust.AnimatorHandle
 import com.clawd.pet.rust.BodyCell
@@ -102,6 +108,27 @@ object RustCore {
         return runCatching { `applyDecay`(state, nowMs) }
             .onFailure { it.printStackTrace() }
             .getOrNull()
+    }
+
+    fun uiEntries(lang: String): List<UiEntry>? {
+        if (!available) return null
+        return runCatching { rustUiEntries(lang) }.getOrNull()
+    }
+
+    fun secretHashFor(lives: Int): String =
+        if (!available) "" else runCatching { rustSecretHashFor(lives) }.getOrDefault("")
+
+    fun tgWorst(hunger: Int, mood: Int, energy: Int, health: Int): Int =
+        if (!available) minOf(hunger, mood, energy, health)
+        else runCatching { rustTgWorst(hunger, mood, energy, health) }
+            .getOrDefault(minOf(hunger, mood, energy, health))
+
+    fun tgMax(): Int =
+        if (!available) 10 else runCatching { rustTgMax() }.getOrDefault(10)
+
+    fun gameResult(snapshot: TgSnapshot, game: String, won: Boolean): TgSnapshot? {
+        if (!available) return null
+        return runCatching { rustGameResult(snapshot, game, won) }.getOrNull()
     }
 
     fun applyTgAction(snapshot: TgSnapshot, action: TgAction, nowMs: Long): TgSnapshot? {

@@ -956,6 +956,16 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
+
+
 // For large crates we prevent `MethodTooLargeException` (see #2340)
 // N.B. the name of the extension is very misleading, since it is 
 // rather `InterfaceTooLargeException`, caused by too many methods 
@@ -987,6 +997,8 @@ fun uniffi_clawd_core_checksum_func_core_version(
 ): Short
 fun uniffi_clawd_core_checksum_func_dominant_color_from_bytes(
 ): Short
+fun uniffi_clawd_core_checksum_func_game_result(
+): Short
 fun uniffi_clawd_core_checksum_func_munch_noises(
 ): Short
 fun uniffi_clawd_core_checksum_func_nearest_palette_index(
@@ -998,6 +1010,8 @@ fun uniffi_clawd_core_checksum_func_pick_phrase(
 fun uniffi_clawd_core_checksum_func_purr_spec(
 ): Short
 fun uniffi_clawd_core_checksum_func_remind_phrase(
+): Short
+fun uniffi_clawd_core_checksum_func_secret_hash_for(
 ): Short
 fun uniffi_clawd_core_checksum_func_sleep_pile_cells(
 ): Short
@@ -1022,6 +1036,12 @@ fun uniffi_clawd_core_checksum_func_sprite_particle_scale(
 fun uniffi_clawd_core_checksum_func_sprite_sizes(
 ): Short
 fun uniffi_clawd_core_checksum_func_sprite_unit_dp(
+): Short
+fun uniffi_clawd_core_checksum_func_tg_max(
+): Short
+fun uniffi_clawd_core_checksum_func_tg_worst(
+): Short
+fun uniffi_clawd_core_checksum_func_ui_entries(
 ): Short
 fun uniffi_clawd_core_checksum_method_aimhandle_hits(
 ): Short
@@ -1468,6 +1488,8 @@ fun uniffi_clawd_core_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_dominant_color_from_bytes(`pixels`: RustBuffer.ByValue,`width`: Int,`height`: Int,`channels`: Int,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_func_game_result(`snapshot`: RustBuffer.ByValue,`game`: RustBuffer.ByValue,`won`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_munch_noises(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_nearest_palette_index(`r`: Byte,`g`: Byte,`b`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1479,6 +1501,8 @@ fun uniffi_clawd_core_fn_func_pick_phrase(`lang`: RustBuffer.ByValue,`category`:
 fun uniffi_clawd_core_fn_func_purr_spec(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_remind_phrase(`lang`: RustBuffer.ByValue,`seed`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_func_secret_hash_for(`lives`: Int,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_sleep_pile_cells(`paletteIndex`: Int,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -1504,6 +1528,12 @@ fun uniffi_clawd_core_fn_func_sprite_sizes(uniffi_out_err: UniffiRustCallStatus,
 ): Int
 fun uniffi_clawd_core_fn_func_sprite_unit_dp(`sizeIndex`: Int,uniffi_out_err: UniffiRustCallStatus, 
 ): Int
+fun uniffi_clawd_core_fn_func_tg_max(uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_tg_worst(`hunger`: Int,`mood`: Int,`energy`: Int,`health`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_ui_entries(`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 fun ffi_clawd_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun ffi_clawd_core_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1654,6 +1684,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_clawd_core_checksum_func_dominant_color_from_bytes() != 25366.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_clawd_core_checksum_func_game_result() != 19735.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_clawd_core_checksum_func_munch_noises() != 23879.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1670,6 +1703,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_func_remind_phrase() != 7593.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_secret_hash_for() != 16579.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_func_sleep_pile_cells() != 51003.toShort()) {
@@ -1706,6 +1742,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_func_sprite_unit_dp() != 13143.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_tg_max() != 29027.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_tg_worst() != 62931.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_ui_entries() != 38223.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_method_aimhandle_hits() != 12482.toShort()) {
@@ -7578,6 +7623,48 @@ public object FfiConverterTypeTone: FfiConverterRustBuffer<Tone> {
 
 
 
+data class UiEntry (
+    var `key`: kotlin.String, 
+    /**
+     * Значение для строковых ключей; пусто у списочных.
+     */
+    var `value`: kotlin.String, 
+    /**
+     * Элементы для списочных ключей (`sizes`, `colors`); пусто у строковых.
+     */
+    var `items`: List<kotlin.String>
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeUiEntry: FfiConverterRustBuffer<UiEntry> {
+    override fun read(buf: ByteBuffer): UiEntry {
+        return UiEntry(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: UiEntry) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`value`) +
+            FfiConverterSequenceString.allocationSize(value.`items`)
+    )
+
+    override fun write(value: UiEntry, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`value`, buf)
+            FfiConverterSequenceString.write(value.`items`, buf)
+    }
+}
+
+
+
 data class ZzzPos (
     var `x1`: kotlin.Float, 
     var `y1`: kotlin.Float, 
@@ -9151,6 +9238,34 @@ public object FfiConverterSequenceTypeSweepTone: FfiConverterRustBuffer<List<Swe
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeUiEntry: FfiConverterRustBuffer<List<UiEntry>> {
+    override fun read(buf: ByteBuffer): List<UiEntry> {
+        val len = buf.getInt()
+        return List<UiEntry>(len) {
+            FfiConverterTypeUiEntry.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<UiEntry>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeUiEntry.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<UiEntry>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeUiEntry.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeBrainCommand: FfiConverterRustBuffer<List<BrainCommand>> {
     override fun read(buf: ByteBuffer): List<BrainCommand> {
         val len = buf.getInt()
@@ -9243,6 +9358,15 @@ public object FfiConverterSequenceTypeBrainCommand: FfiConverterRustBuffer<List<
     )
     }
     
+ fun `gameResult`(`snapshot`: TgSnapshot, `game`: kotlin.String, `won`: kotlin.Boolean): TgSnapshot {
+            return FfiConverterTypeTgSnapshot.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_game_result(
+        FfiConverterTypeTgSnapshot.lower(`snapshot`),FfiConverterString.lower(`game`),FfiConverterBoolean.lower(`won`),_status)
+}
+    )
+    }
+    
  fun `munchNoises`(): List<NoiseBurst> {
             return FfiConverterSequenceTypeNoiseBurst.lift(
     uniffiRustCall() { _status ->
@@ -9296,6 +9420,15 @@ public object FfiConverterSequenceTypeBrainCommand: FfiConverterRustBuffer<List<
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_remind_phrase(
         FfiConverterString.lower(`lang`),FfiConverterLong.lower(`seed`),_status)
+}
+    )
+    }
+    
+ fun `secretHashFor`(`lives`: kotlin.Int): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_secret_hash_for(
+        FfiConverterInt.lower(`lives`),_status)
 }
     )
     }
@@ -9407,6 +9540,33 @@ public object FfiConverterSequenceTypeBrainCommand: FfiConverterRustBuffer<List<
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_unit_dp(
         FfiConverterInt.lower(`sizeIndex`),_status)
+}
+    )
+    }
+    
+ fun `tgMax`(): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_tg_max(
+        _status)
+}
+    )
+    }
+    
+ fun `tgWorst`(`hunger`: kotlin.Int, `mood`: kotlin.Int, `energy`: kotlin.Int, `health`: kotlin.Int): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_tg_worst(
+        FfiConverterInt.lower(`hunger`),FfiConverterInt.lower(`mood`),FfiConverterInt.lower(`energy`),FfiConverterInt.lower(`health`),_status)
+}
+    )
+    }
+    
+ fun `uiEntries`(`lang`: kotlin.String): List<UiEntry> {
+            return FfiConverterSequenceTypeUiEntry.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_ui_entries(
+        FfiConverterString.lower(`lang`),_status)
 }
     )
     }
