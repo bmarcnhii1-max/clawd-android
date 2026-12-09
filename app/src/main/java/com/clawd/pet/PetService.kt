@@ -28,6 +28,7 @@ class PetService : Service() {
         const val ACTION_RESET_POS = "com.clawd.pet.RESET_POS"
         const val ACTION_HIDE = "com.clawd.pet.HIDE"
         const val ACTION_SHOW = "com.clawd.pet.SHOW"
+        const val ACTION_REACT_NOTIFICATION = "com.clawd.pet.REACT_NOTIFICATION"
         private const val CHANNEL_ID = "pet"
         private const val NOTIF_ID = 1
 
@@ -49,6 +50,8 @@ class PetService : Service() {
     private var overlay: PetOverlay? = null
     private var screenOn = true
     private var batteryLow = false
+    private var lastBatteryPercent = -1
+    private var batteryBaselineSet = false
     private var userHidden = false
     private var musicActive = false
     private val audioManager: AudioManager? by lazy {
@@ -147,11 +150,13 @@ class PetService : Service() {
                     screenOn = true
                     overlay?.screenActive = true
                     maybeShow()
-                    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-                    when (hour) {
-                        in 5..11 -> overlay?.reactTo(ReactionEvent.MORNING)
-                        in 22..23, in 0..4 -> overlay?.reactTo(ReactionEvent.NIGHT)
-                        else -> Unit
+                    if (prefs.timeGreet) {
+                        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                        when (hour) {
+                            in 5..11 -> overlay?.reactTo(ReactionEvent.MORNING)
+                            in 22..23, in 0..4 -> overlay?.reactTo(ReactionEvent.NIGHT)
+                            else -> Unit
+                        }
                     }
                 }
                 Intent.ACTION_BATTERY_LOW -> {
@@ -162,10 +167,29 @@ class PetService : Service() {
                     batteryLow = false
                     maybeShow()
                 }
-                Intent.ACTION_POWER_CONNECTED -> overlay?.reactTo(ReactionEvent.POWER_CONNECTED)
+                Intent.ACTION_POWER_CONNECTED -> {
+                    if (prefs.reactPlug) overlay?.reactTo(ReactionEvent.POWER_CONNECTED)
+                }
                 Intent.ACTION_HEADSET_PLUG -> {
-                    if (intent.getIntExtra("state", 0) == 1) {
+                    if (prefs.reactHeadset && intent.getIntExtra("state", 0) == 1) {
                         overlay?.reactTo(ReactionEvent.HEADSET_PLUG)
+                    }
+                }
+                Intent.ACTION_BATTERY_CHANGED -> {
+                    val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                    val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+                    val pct = if (level >= 0 && scale > 0) level * 100 / scale else -1
+                    if (pct >= 0) {
+                        if (!batteryBaselineSet) {
+                            lastBatteryPercent = pct
+                            batteryBaselineSet = true
+                        } else {
+                            val prev = lastBatteryPercent
+                            lastBatteryPercent = pct
+                            if (prev in 0..99 && pct == 100 && prefs.reactPlug) {
+                                overlay?.reactTo(ReactionEvent.BATTERY_FULL)
+                            }
+                        }
                     }
                 }
                 Intent.ACTION_USER_PRESENT -> overlay?.reactTo(ReactionEvent.USER_UNLOCK)
@@ -215,7 +239,10 @@ class PetService : Service() {
         running = true
         prefs = Prefs(this)
         screenOn = prefs.alwaysVisible || isScreenInteractive()
-        batteryLow = readBatteryPercent() in 0..15
+        val initialBattery = readBatteryPercent()
+        batteryLow = initialBattery in 0..15
+        lastBatteryPercent = initialBattery
+        batteryBaselineSet = initialBattery >= 0
         @Suppress("DEPRECATION")
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(
@@ -231,6 +258,7 @@ class PetService : Service() {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_BATTERY_LOW)
             addAction(Intent.ACTION_BATTERY_OKAY)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_POWER_CONNECTED)
             addAction(Intent.ACTION_HEADSET_PLUG)
             addAction(Intent.ACTION_USER_PRESENT)
@@ -301,6 +329,11 @@ class PetService : Service() {
                 startMusicCheck()
                 refreshNotification()
                 notifyState()
+            }
+            ACTION_REACT_NOTIFICATION -> {
+                if (prefs.reactNotifications) {
+                    overlay?.reactTo(ReactionEvent.NOTIFICATION_POSTED)
+                }
             }
         }
         // intent == null (sticky-перезапуск после убийства ОС):

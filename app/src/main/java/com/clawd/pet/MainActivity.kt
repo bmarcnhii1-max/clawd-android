@@ -63,6 +63,10 @@ class MainActivity : Activity() {
     private lateinit var swGravity: Switch
     private lateinit var swDance: Switch
     private lateinit var swSounds: Switch
+    private lateinit var swReactPlug: Switch
+    private lateinit var swReactHeadset: Switch
+    private lateinit var swTimeGreet: Switch
+    private lateinit var swReactNotif: Switch
     private lateinit var btnOverlay: Button
     private lateinit var btnBattery: Button
     private lateinit var btnTamagotchi: Button
@@ -142,6 +146,10 @@ class MainActivity : Activity() {
         swGravity = findViewById(R.id.swGravity)
         swDance = findViewById(R.id.swDance)
         swSounds = findViewById(R.id.swSounds)
+        swReactPlug = findViewById(R.id.swReactPlug)
+        swReactHeadset = findViewById(R.id.swReactHeadset)
+        swTimeGreet = findViewById(R.id.swTimeGreet)
+        swReactNotif = findViewById(R.id.swReactNotif)
         btnOverlay = findViewById(R.id.btnOverlay)
         btnBattery = findViewById(R.id.btnBattery)
         btnTamagotchi = findViewById(R.id.btnTamagotchi)
@@ -174,6 +182,10 @@ class MainActivity : Activity() {
         swGravity.isChecked = prefs.gravity
         swDance.isChecked = prefs.dance
         swSounds.isChecked = prefs.sounds
+        swReactPlug.isChecked = prefs.reactPlug
+        swReactHeadset.isChecked = prefs.reactHeadset
+        swTimeGreet.isChecked = prefs.timeGreet
+        swReactNotif.isChecked = prefs.reactNotifications && isNotificationListenerEnabled()
         suppressListeners = false
     }
 
@@ -202,6 +214,11 @@ class MainActivity : Activity() {
         swGravity.text = tr("gravity")
         swDance.text = tr("dance")
         swSounds.text = tr("sounds")
+        swReactPlug.text = tr("react_plug")
+        swReactHeadset.text = tr("react_headset")
+        swTimeGreet.text = tr("time_greet")
+        swReactNotif.text = tr("react_notif")
+        swReactNotif.isChecked = prefs.reactNotifications && isNotificationListenerEnabled()
         btnStart.text = tr("start")
         btnStop.text = tr("stop")
         btnShare.text = tr("share")
@@ -334,6 +351,24 @@ class MainActivity : Activity() {
         swGravity.setOnCheckedChangeListener { _, v -> if (!suppressListeners) { prefs.gravity = v; syncService() } }
         swDance.setOnCheckedChangeListener { _, v -> if (!suppressListeners) { prefs.dance = v; syncService() } }
         swSounds.setOnCheckedChangeListener { _, v -> if (!suppressListeners) { prefs.sounds = v; syncService() } }
+        swReactPlug.setOnCheckedChangeListener { _, v -> if (!suppressListeners) { prefs.reactPlug = v; syncService() } }
+        swReactHeadset.setOnCheckedChangeListener { _, v -> if (!suppressListeners) { prefs.reactHeadset = v; syncService() } }
+        swTimeGreet.setOnCheckedChangeListener { _, v -> if (!suppressListeners) { prefs.timeGreet = v; syncService() } }
+        swReactNotif.setOnCheckedChangeListener { _, v ->
+            if (!suppressListeners) {
+                prefs.reactNotifications = v
+                if (v && !isNotificationListenerEnabled()) {
+                    suppressListeners = true
+                    swReactNotif.isChecked = false
+                    suppressListeners = false
+                    try {
+                        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    } catch (_: Exception) {
+                    }
+                }
+                syncService()
+            }
+        }
 
         btnTamagotchi.setOnClickListener {
             startActivity(Intent(this, TamagotchiActivity::class.java))
@@ -464,7 +499,9 @@ class MainActivity : Activity() {
         val pos = if (prefs.positionSaved()) ",\"posX\":${prefs.posX},\"posY\":${prefs.posY}" else ""
         val json = "{\"lang\":\"${jsonEscape(prefs.lang)}\",\"size\":${prefs.size},\"color\":${prefs.color}" +
             ",\"wander\":${prefs.wander},\"phrases\":${prefs.phrases},\"gravity\":${prefs.gravity}" +
-            ",\"dance\":${prefs.dance},\"sounds\":${prefs.sounds},\"sleepSeconds\":${prefs.sleepSeconds}$pos}"
+            ",\"dance\":${prefs.dance},\"sounds\":${prefs.sounds},\"sleepSeconds\":${prefs.sleepSeconds}" +
+            ",\"reactPlug\":${prefs.reactPlug},\"reactHeadset\":${prefs.reactHeadset}" +
+            ",\"timeGreet\":${prefs.timeGreet},\"reactNotifications\":${prefs.reactNotifications}$pos}"
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, "Clawd settings: $json")
@@ -498,6 +535,15 @@ class MainActivity : Activity() {
                 Toast.makeText(this, tr("wallpaper_done"), Toast.LENGTH_SHORT).show()
             }
         }.start()
+    }
+
+    private fun isNotificationListenerEnabled(): Boolean {
+        val enabled = try {
+            Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+        } catch (_: Exception) {
+            null
+        } ?: return false
+        return enabled.split(':').any { it.substringBefore('/') == packageName }
     }
 
     private fun syncService() {

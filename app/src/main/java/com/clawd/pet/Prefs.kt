@@ -30,6 +30,22 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("sounds", true)
         set(value) = sp.edit().putBoolean("sounds", value).apply()
 
+    var reactPlug: Boolean
+        get() = sp.getBoolean("react_plug", true)
+        set(value) = sp.edit().putBoolean("react_plug", value).apply()
+
+    var reactHeadset: Boolean
+        get() = sp.getBoolean("react_headset", true)
+        set(value) = sp.edit().putBoolean("react_headset", value).apply()
+
+    var timeGreet: Boolean
+        get() = sp.getBoolean("time_greet", true)
+        set(value) = sp.edit().putBoolean("time_greet", value).apply()
+
+    var reactNotifications: Boolean
+        get() = sp.getBoolean("react_notifications", false)
+        set(value) = sp.edit().putBoolean("react_notifications", value).apply()
+
     var tgAlive: Boolean
         get() = sp.getBoolean("tg_alive", true)
         set(value) = sp.edit().putBoolean("tg_alive", value).apply()
