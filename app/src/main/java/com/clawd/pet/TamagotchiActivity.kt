@@ -23,7 +23,28 @@ import android.widget.Toast
 import java.security.MessageDigest
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.clawd.pet.rust.AimHandle
+import com.clawd.pet.rust.AimOutcome
+import com.clawd.pet.rust.AimState
+import com.clawd.pet.rust.BeatHandle
+import com.clawd.pet.rust.BeatOutcome
+import com.clawd.pet.rust.BeatState
+import com.clawd.pet.rust.CatchHandle
+import com.clawd.pet.rust.CatchOutcome
+import com.clawd.pet.rust.CatchState
+import com.clawd.pet.rust.CupsHandle
 import com.clawd.pet.rust.FlipOutcome
+import com.clawd.pet.rust.HoldHandle
+import com.clawd.pet.rust.LeanSide
+import com.clawd.pet.rust.MirrorHandle
+import com.clawd.pet.rust.MirrorOutcome
+import com.clawd.pet.rust.MomentHandle
+import com.clawd.pet.rust.MomentOutcome
+import com.clawd.pet.rust.SimonHandle
+import com.clawd.pet.rust.SimonOutcome
+import com.clawd.pet.rust.SimonState
+import com.clawd.pet.rust.TgAction
+import com.clawd.pet.rust.TgSnapshot
 import com.clawd.pet.rust.JumpHandle
 import com.clawd.pet.rust.JumpState
 import com.clawd.pet.rust.PairsHandle
@@ -180,41 +201,47 @@ class TamagotchiActivity : Activity() {
         if (!prefs.tgAlive) return
         applyDecay()
         if (!prefs.tgAlive) return
-        // tgLastCare (защита от 24ч neglect) обновляем только за «ручной»
-        // уход: кормление/игра/лечение. Простое переключение сна не должно
-        // каждый день бесплатно откладывать смерть.
-        if (kind != "sleep") {
-            prefs.tgUpdatedAt = System.currentTimeMillis()
-            prefs.tgLastCare = prefs.tgUpdatedAt
-        } else {
-            prefs.tgUpdatedAt = System.currentTimeMillis()
+        // Эффекты и правила tgUpdatedAt/tgLastCare — в Rust-ядре (tg_actions).
+        val action = when (kind) {
+            "feed" -> TgAction.FEED
+            "play" -> TgAction.PLAY
+            "treat" -> TgAction.TREAT
+            else -> TgAction.SLEEP_TOGGLE
         }
-        if (kind == "feed") {
-            prefs.tgSleeping = false
-            prefs.tgHunger = (prefs.tgHunger + 3).coerceAtMost(Tg.MAX)
-            prefs.tgEnergy = (prefs.tgEnergy - 1).coerceAtLeast(0)
-            petView.burst(PetPreviewView.BURST_FEED)
-            PetSounds.munch(this)
-        } else if (kind == "play") {
-            prefs.tgSleeping = false
-            prefs.tgMood = (prefs.tgMood + 3).coerceAtMost(Tg.MAX)
-            prefs.tgEnergy = (prefs.tgEnergy - 1).coerceAtLeast(0)
-            prefs.tgHunger = (prefs.tgHunger - 1).coerceAtLeast(0)
-            petView.burst(PetPreviewView.BURST_PLAY)
-        } else if (kind == "treat") {
-            // Горькое лекарство: здоровье +4, сытость −2.
-            prefs.tgSleeping = false
-            prefs.tgHealth = (prefs.tgHealth + 4).coerceAtMost(Tg.MAX)
-            prefs.tgHunger = (prefs.tgHunger - 2).coerceAtLeast(0)
-            petView.burst(PetPreviewView.BURST_PLAY)
-            PetSounds.chirp(this)
-            Toast.makeText(this, (I18n.t(lang)["tg_treat_win"] as String), Toast.LENGTH_SHORT).show()
+        val now = System.currentTimeMillis()
+        val snapshot = TgSnapshot(
+            hunger = prefs.tgHunger,
+            mood = prefs.tgMood,
+            energy = prefs.tgEnergy,
+            health = prefs.tgHealth,
+            sleeping = prefs.tgSleeping,
+            alive = prefs.tgAlive,
+            updatedAt = prefs.tgUpdatedAt,
+            lastCare = prefs.tgLastCare,
+        )
+        val r = RustCore.applyTgAction(snapshot, action, now)
+        if (r != null) {
+            prefs.batchTg(
+                r.hunger, r.mood, r.energy, r.health,
+                r.sleeping, r.alive, r.updatedAt, r.lastCare,
+            )
         } else {
-            prefs.tgSleeping = !prefs.tgSleeping
+            prefs.tgUpdatedAt = now
+        }
+        when (kind) {
+            "feed" -> {
+                petView.burst(PetPreviewView.BURST_FEED)
+                PetSounds.munch(this)
+            }
+            "play" -> petView.burst(PetPreviewView.BURST_PLAY)
+            "treat" -> {
+                petView.burst(PetPreviewView.BURST_PLAY)
+                PetSounds.chirp(this)
+                Toast.makeText(this, (I18n.t(lang)["tg_treat_win"] as String), Toast.LENGTH_SHORT).show()
+            }
         }
         draw()
     }
-
     private fun openGame(kind: Int) {
         if (!prefs.tgAlive) return
         applyDecay()
@@ -291,7 +318,7 @@ class TamagotchiActivity : Activity() {
         gravity = Gravity.CENTER
     }
 
-    /** Игра 1 «Догонялки»: тапнуть по мечущемуся питомцу 6 раз за 12 секунд. */
+    /** Игра 1 «Догонялки»: тапнуть по мечущемуся питомцу 6 раз за 12 секунд. Логика — в Rust. */
     private fun gameCatch() {
         val ti = I18n.t(lang)
         val root = LinearLayout(this).apply {
@@ -319,13 +346,10 @@ class TamagotchiActivity : Activity() {
         val dlg = AlertDialog.Builder(this).setView(root).setCancelable(true)
             .setNegativeButton(ti["tg_close"] as String, null).create()
         styleDialog(dlg)
-        var caught = 0
+        val game = CatchHandle(System.currentTimeMillis())
+        val born = SystemClock.uptimeMillis()
         var over = false
-        val jobs = ArrayList<Runnable>()
-        fun stop() {
-            over = true
-            jobs.forEach { handler.removeCallbacks(it) }
-        }
+        fun stop() { over = true }
         fun finish(win: Boolean) {
             if (over) return
             stop()
@@ -341,52 +365,42 @@ class TamagotchiActivity : Activity() {
             dlg.dismiss()
             draw()
         }
-        var side = 1f
-        fun hop() {
-            // Амплитуда больше полуширины спрайта: спам в центр экрана промахивается.
-            side = -side
-            pet.translationX = side * dp(90).toFloat()
-        }
-        // Засчитываем только попадание по спрайту, а не тап куда угодно:
-        // вся вьюха широкая, питомец рисуется по центру (PetPreviewView.onDraw: ox).
         val dCatch = resources.displayMetrics.density
-        val hitHw = Sprite.unitDp(prefs.size) * dCatch * Sprite.GRID_W / 2f + dp(12)
-        val hitHh = Sprite.unitDp(prefs.size) * dCatch * Sprite.GRID_H / 2f + dp(12)
+        val hitHw = (Sprite.unitDp(prefs.size) * dCatch * Sprite.GRID_W / 2f + dp(12)).roundToInt()
+        val hitHh = (Sprite.unitDp(prefs.size) * dCatch * Sprite.GRID_H / 2f + dp(12)).roundToInt()
         pet.setOnTouchListener { _, e ->
             if (e.action != MotionEvent.ACTION_DOWN) return@setOnTouchListener false
             if (over) return@setOnTouchListener true
-            // Спрайт рисуется с translationX = side*90dp внутри самой вьюхи,
-            // поэтому центр попадания — width/2 + translationX, а не width/2.
             val centerX = pet.width / 2f + pet.translationX
-            if (abs(e.x - centerX) <= hitHw &&
-                abs(e.y - pet.height / 2f) <= hitHh
-            ) {
-                caught++
-                score.text = (ti["tg_catch_score"] as String).format(caught)
-                pet.burst(PetPreviewView.BURST_PLAY)
-                if (caught >= 6) finish(true)
-            } else {
-                hop() // мимо: питомец тут же отпрыгивает в другую сторону
+            val dx = (e.x - centerX).roundToInt()
+            val dy = (e.y - pet.height / 2f).roundToInt()
+            val now = SystemClock.uptimeMillis() - born
+            when (game.tap(now, dx, dy, hitHw, hitHh)) {
+                CatchOutcome.HIT -> {
+                    score.text = (ti["tg_catch_score"] as String).format(game.caught().toInt())
+                    pet.burst(PetPreviewView.BURST_PLAY)
+                }
+                CatchOutcome.WIN -> finish(true)
+                else -> Unit
             }
             true
         }
-        val hopTick = object : Runnable {
+        val loop = object : Runnable {
             override fun run() {
                 if (over) return
-                hop()
-                handler.postDelayed(this, 380L)
+                if (game.tick(SystemClock.uptimeMillis() - born) == CatchState.LOST) {
+                    finish(false)
+                    return
+                }
+                pet.translationX = game.side() * dp(90).toFloat()
+                handler.postDelayed(this, 16L)
             }
         }
-        val timeout = Runnable { finish(false) }
-        jobs.add(hopTick)
-        jobs.add(timeout)
-        handler.post(hopTick)
-        handler.postDelayed(timeout, 12_000L)
         dlg.setOnDismissListener { stop() }
         showDialog(dlg)
+        handler.post(loop)
     }
-
-    /** Игра 2 «Напёрстки»: угадать, под каким стаканом спрятался питомец. */
+    /** Игра 2 «Напёрстки»: угадать, под каким стаканом спрятался питомец. Логика — в Rust. */
     private fun gameCups() {
         val ti = I18n.t(lang)
         val root = LinearLayout(this).apply {
@@ -408,7 +422,8 @@ class TamagotchiActivity : Activity() {
         val dlg = AlertDialog.Builder(this).setView(root).setCancelable(true)
             .setNegativeButton(ti["tg_close"] as String, null).create()
         styleDialog(dlg)
-        val hide = kotlin.random.Random.nextInt(3)
+        val game = CupsHandle(System.currentTimeMillis())
+        val hide = game.petCup().toInt()
         var done = false
         for (i in 0 until 3) {
             val b = Button(this).apply {
@@ -421,7 +436,7 @@ class TamagotchiActivity : Activity() {
             b.setOnClickListener {
                 if (done) return@setOnClickListener
                 done = true
-                if (i == hide) {
+                if (game.pick(i.toUByte())) {
                     prefs.tgHunger = (prefs.tgHunger + 3).coerceAtMost(Tg.MAX)
                     result.text = ti["tg_cups_win"] as String
                     PetSounds.chirp(this)
@@ -437,8 +452,7 @@ class TamagotchiActivity : Activity() {
         }
         showDialog(dlg)
     }
-
-    /** Игра 3 «Повтори»: симон на трёх кнопках, ряды длиной 3 и 4. */
+    /** Игра 3 «Повтори»: симон на трёх кнопках. Логика последовательности — в Rust. */
     private fun gameSimon() {
         val ti = I18n.t(lang)
         val accent = resources.getColor(R.color.accent, theme)
@@ -474,8 +488,7 @@ class TamagotchiActivity : Activity() {
             pads.add(b)
             row.addView(b)
         }
-        val seq = ArrayList<Int>()
-        var pos = 0
+        val game = SimonHandle(System.currentTimeMillis())
         var accepting = false
         var over = false
         val jobs = ArrayList<Runnable>()
@@ -502,16 +515,22 @@ class TamagotchiActivity : Activity() {
             dlg.dismiss()
             draw()
         }
-        fun playAt(k: Int, done: Runnable) {
+        fun playSequence() {
+            accepting = false
+            pads.forEach { it.isEnabled = false }
+            status.text = ti["tg_simon_watch"] as String
+            val seq = game.sequence()
+            var idx = 0
             val step = object : Runnable {
-                var idx = 0
                 override fun run() {
                     if (over) return
-                    if (idx > k) {
-                        handler.post(done)
+                    if (idx >= seq.size) {
+                        accepting = true
+                        pads.forEach { it.isEnabled = true }
+                        status.text = ti["tg_simon_you"] as String
                         return
                     }
-                    val p = seq[idx++]
+                    val p = seq[idx++].toInt()
                     pads[p].backgroundTintList = ColorStateList.valueOf(accent)
                     val off = Runnable {
                         pads[p].backgroundTintList = null
@@ -524,46 +543,31 @@ class TamagotchiActivity : Activity() {
             jobs.add(step)
             handler.postDelayed(step, 600L)
         }
-        fun nextRound() {
-            if (over) return
-            if (seq.size >= 4) {
-                win()
-                return
-            }
-            seq.add(kotlin.random.Random.nextInt(3))
-            status.text = ti["tg_simon_watch"] as String
-            playAt(seq.size - 1, Runnable {
-                if (over) return@Runnable
-                accepting = true
-                pos = 0
-                pads.forEach { it.isEnabled = true }
-                status.text = ti["tg_simon_you"] as String
-            })
-        }
         pads.forEachIndexed { i, b ->
             b.setOnClickListener {
                 if (over || !accepting) return@setOnClickListener
-                if (i == seq[pos]) {
-                    pos++
-                    if (pos == seq.size) {
+                when (game.input(i.toUByte())) {
+                    SimonOutcome.PROGRESS -> Unit
+                    SimonOutcome.ROUND_WON -> {
                         accepting = false
                         pads.forEach { it.isEnabled = false }
                         status.text = ti["tg_simon_watch"] as String
-                        val go = Runnable { nextRound() }
+                        val go = Runnable {
+                            if (over) return@Runnable
+                            if (game.state() == SimonState.WON) win() else playSequence()
+                        }
                         jobs.add(go)
                         handler.postDelayed(go, 700L)
                     }
-                } else {
-                    lose()
+                    SimonOutcome.LOST -> lose()
                 }
             }
         }
         dlg.setOnDismissListener { stop() }
         showDialog(dlg)
-        nextRound()
+        playSequence()
     }
-
-    /** Игра 4 «Тихий час»: удерживай питомца 3 секунды, не отпускай. */
+    /** Игра 4 «Тихий час»: удерживай питомца 3 секунды, не отпускай. Логика — в Rust. */
     private fun gameHold() {
         val ti = I18n.t(lang)
         val (root, status, dlg) = newGameShell(
@@ -583,7 +587,7 @@ class TamagotchiActivity : Activity() {
         }
         root.addView(pet, 2)
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 180
+            max = 1000
             progress = 0
             progressDrawable = resources.getDrawable(R.drawable.bar_track, theme)
             layoutParams = LinearLayout.LayoutParams(
@@ -591,14 +595,10 @@ class TamagotchiActivity : Activity() {
             ).apply { topMargin = dp(10) }
         }
         root.addView(bar)
+        val game = HoldHandle()
         var over = false
         var holding = false
-        var ticks = 0
-        val jobs = ArrayList<Runnable>()
-        fun stop() {
-            over = true
-            jobs.forEach { handler.removeCallbacks(it) }
-        }
+        fun stop() { over = true }
         fun win() {
             if (over) return
             stop()
@@ -609,36 +609,29 @@ class TamagotchiActivity : Activity() {
             dlg.dismiss()
             draw()
         }
-        val step = object : Runnable {
+        val loop = object : Runnable {
             override fun run() {
-                if (over || !holding) return
-                ticks++
-                bar.progress = ticks
-                status.text = (ti["tg_hold_progress"] as String).format(ticks * 100 / 180)
-                if (ticks >= 180) {
+                if (over) return
+                val st = game.update(SystemClock.uptimeMillis(), holding)
+                bar.progress = st.progressPerMille
+                if (st.won) {
                     win()
                     return
+                }
+                if (holding) {
+                    status.text = (ti["tg_hold_progress"] as String).format(st.progressPerMille / 10)
                 }
                 handler.postDelayed(this, 16L)
             }
         }
-        jobs.add(step)
         pet.setOnTouchListener { _, ev ->
             when (ev.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> {
-                    if (!over && !holding) {
-                        holding = true
-                        ticks = 0
-                        bar.progress = 0
-                        handler.post(step)
-                    }
+                MotionEvent.ACTION_DOWN -> {
+                    holding = true
                     true
                 }
-                android.view.MotionEvent.ACTION_UP,
-                android.view.MotionEvent.ACTION_CANCEL -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     holding = false
-                    ticks = 0
-                    bar.progress = 0
                     status.text = ""
                     true
                 }
@@ -647,9 +640,9 @@ class TamagotchiActivity : Activity() {
         }
         dlg.setOnDismissListener { stop() }
         showDialog(dlg)
+        handler.post(loop)
     }
-
-    /** Игра 5 «Меткий»: попади по огоньку 5 раз за 12 секунд. */
+    /** Игра 5 «Меткий»: попади по огоньку 5 раз за 12 секунд. Логика — в Rust. */
     private fun gameAim() {
         val ti = I18n.t(lang)
         val (root, status, dlg) = newGameShell(
@@ -678,13 +671,12 @@ class TamagotchiActivity : Activity() {
             isClickable = true
             isFocusable = true
         }
-        var hits = 0
+        val game = AimHandle(System.currentTimeMillis())
+        val born = SystemClock.uptimeMillis()
+        val density = resources.displayMetrics.density
         var over = false
-        val jobs = ArrayList<Runnable>()
-        fun stop() {
-            over = true
-            jobs.forEach { handler.removeCallbacks(it) }
-        }
+        var lastSlot = -1
+        fun stop() { over = true }
         fun win() {
             if (over) return
             stop()
@@ -695,36 +687,54 @@ class TamagotchiActivity : Activity() {
             dlg.dismiss()
             draw()
         }
-        target.setOnClickListener {
-            if (over) return@setOnClickListener
-            hits++
-            status.text = (ti["tg_aim_score"] as String).format(hits)
-            if (hits >= 5) win()
-        }
-        val move = object : Runnable {
-            override fun run() {
-                if (over) return
-                (target.parent as? LinearLayout)?.removeView(target)
-                slots[kotlin.random.Random.nextInt(slots.size)].addView(target)
-                handler.postDelayed(this, 700L)
-            }
-        }
-        val timeout = Runnable {
-            if (over) return@Runnable
+        fun lose() {
+            if (over) return
             stop()
             Toast.makeText(this, ti["tg_aim_lose"] as String, Toast.LENGTH_SHORT).show()
             dlg.dismiss()
             draw()
         }
-        jobs.add(move)
-        jobs.add(timeout)
-        handler.post(move)
-        handler.postDelayed(timeout, 12_000L)
+        fun place() {
+            val t = game.target()
+            if (t.slot == lastSlot) return
+            lastSlot = t.slot
+            (target.parent as? LinearLayout)?.removeView(target)
+            slots[t.slot].addView(target)
+        }
+        val loop = object : Runnable {
+            override fun run() {
+                if (over) return
+                if (game.update(SystemClock.uptimeMillis() - born) == AimState.LOST) {
+                    lose()
+                    return
+                }
+                place()
+                handler.postDelayed(this, 50L)
+            }
+        }
+        target.setOnTouchListener { _, e ->
+            if (e.actionMasked != MotionEvent.ACTION_DOWN || over) return@setOnTouchListener true
+            val slot = lastSlot.coerceAtLeast(0)
+            // Координаты в нормированной сетке Rust: слот 56x64dp, цель 40x40dp по центру.
+            val xDp = 8f + e.x / density
+            val yDp = 12f + e.y / density
+            val nx = (slot * 200 + xDp / 56f * 200f).roundToInt()
+            val ny = (yDp / 64f * 1000f).roundToInt()
+            when (game.tap(nx, ny, SystemClock.uptimeMillis() - born)) {
+                AimOutcome.HIT -> {
+                    status.text = (ti["tg_aim_score"] as String).format(game.hits())
+                    place()
+                }
+                AimOutcome.WIN -> win()
+                else -> Unit
+            }
+            true
+        }
         dlg.setOnDismissListener { stop() }
         showDialog(dlg)
+        handler.post(loop)
     }
-
-    /** Игра 6 «В такт»: тапни, когда питомец самый большой. Нужно 4 раза. */
+    /** Игра 6 «В такт»: тапни, когда питомец самый большой. Нужно 4 раза. Логика — в Rust. */
     private fun gameBeat() {
         val ti = I18n.t(lang)
         val (root, status, dlg) = newGameShell(
@@ -743,15 +753,10 @@ class TamagotchiActivity : Activity() {
             isFocusable = true
         }
         root.addView(pet)
-        var hits = 0
+        val game = BeatHandle()
+        val born = SystemClock.uptimeMillis()
         var over = false
-        var scale = 1f
-        val jobs = ArrayList<Runnable>()
-        val born = System.currentTimeMillis()
-        fun stop() {
-            over = true
-            jobs.forEach { handler.removeCallbacks(it) }
-        }
+        fun stop() { over = true }
         fun win() {
             if (over) return
             stop()
@@ -763,46 +768,44 @@ class TamagotchiActivity : Activity() {
             dlg.dismiss()
             draw()
         }
-        val pulse = object : Runnable {
-            override fun run() {
-                if (over) return
-                val t = (System.currentTimeMillis() - born) % 1_200L
-                scale = 1f + 0.4f * kotlin.math.abs(
-                    kotlin.math.sin(t.toFloat() / 1_200f * Math.PI.toFloat()),
-                )
-                pet.scaleX = scale
-                pet.scaleY = scale
-                handler.postDelayed(this, 16L)
-            }
-        }
-        val timeout = Runnable {
-            if (over) return@Runnable
+        fun lose() {
+            if (over) return
             stop()
             Toast.makeText(this, ti["tg_beat_lose"] as String, Toast.LENGTH_SHORT).show()
             dlg.dismiss()
             draw()
         }
-        pet.setOnClickListener {
-            if (over) return@setOnClickListener
-            if (scale >= 1.32f) {
-                hits++
-                status.text = (ti["tg_beat_score"] as String).format(hits)
-                pet.burst(PetPreviewView.BURST_PLAY)
-                if (hits >= 4) win()
-            } else {
-                hits = 0
-                status.text = ti["tg_beat_lose"] as String
+        val loop = object : Runnable {
+            override fun run() {
+                if (over) return
+                val elapsed = SystemClock.uptimeMillis() - born
+                if (game.update(elapsed) == BeatState.LOST) {
+                    lose()
+                    return
+                }
+                val s = game.scaleAt(elapsed)
+                pet.scaleX = s
+                pet.scaleY = s
+                handler.postDelayed(this, 16L)
             }
         }
-        jobs.add(pulse)
-        jobs.add(timeout)
-        handler.post(pulse)
-        handler.postDelayed(timeout, 15_000L)
+        pet.setOnClickListener {
+            if (over) return@setOnClickListener
+            when (game.tap(SystemClock.uptimeMillis() - born)) {
+                BeatOutcome.HIT -> {
+                    status.text = (ti["tg_beat_score"] as String).format(game.hits())
+                    pet.burst(PetPreviewView.BURST_PLAY)
+                }
+                BeatOutcome.WIN -> win()
+                BeatOutcome.MISS -> status.text = ti["tg_beat_lose"] as String
+                BeatOutcome.OVER -> Unit
+            }
+        }
         dlg.setOnDismissListener { stop() }
         showDialog(dlg)
+        handler.post(loop)
     }
-
-    /** Игра 7 «Момент»: жми «Хватай», когда ползунок в зелёной зоне. */
+    /** Игра 7 «Момент»: жми «Хватай», когда ползунок в зелёной зоне. Логика — в Rust. */
     private fun gameMoment() {
         val ti = I18n.t(lang)
         val (root, status, dlg) = newGameShell(
@@ -828,16 +831,10 @@ class TamagotchiActivity : Activity() {
             ).apply { topMargin = dp(12) }
         }
         root.addView(grab)
-        var pos = 0
-        var posF = 0f
-        var dir = 4
-        var tries = 3
+        val game = MomentHandle()
+        val born = SystemClock.uptimeMillis()
         var over = false
-        val jobs = ArrayList<Runnable>()
-        fun stop() {
-            over = true
-            jobs.forEach { handler.removeCallbacks(it) }
-        }
+        fun stop() { over = true }
         fun win() {
             if (over) return
             stop()
@@ -850,42 +847,29 @@ class TamagotchiActivity : Activity() {
         }
         grab.setOnClickListener {
             if (over) return@setOnClickListener
-            if (pos in 70..90) {
-                win()
-            } else {
-                tries--
-                if (tries <= 0) {
+            when (val o = game.tap(SystemClock.uptimeMillis() - born)) {
+                MomentOutcome.Win -> win()
+                is MomentOutcome.Miss ->
+                    status.text = (ti["tg_moment_lose"] as String).format(o.attemptsLeft)
+                MomentOutcome.Over -> {
                     stop()
                     Toast.makeText(this, ti["tg_moment_fail"] as String, Toast.LENGTH_SHORT).show()
                     dlg.dismiss()
                     draw()
-                } else {
-                    status.text = (ti["tg_moment_lose"] as String).format(tries)
                 }
             }
         }
-        val slide = object : Runnable {
+        val loop = object : Runnable {
             override fun run() {
                 if (over) return
-                posF += dir / 3f
-                if (posF >= 100f) {
-                    posF = 100f
-                    dir = -dir
-                } else if (posF <= 0f) {
-                    posF = 0f
-                    dir = -dir
-                }
-                pos = posF.roundToInt()
-                bar.progress = pos
+                bar.progress = game.positionAt(SystemClock.uptimeMillis() - born) / 10
                 handler.postDelayed(this, 20L)
             }
         }
-        jobs.add(slide)
-        handler.post(slide)
         dlg.setOnDismissListener { stop() }
         showDialog(dlg)
+        handler.post(loop)
     }
-
     /** Полоска-подсказка зелёной зоны 70–90 для «Момента». */
     private fun zoneStrip(): LinearLayout {
         val row = LinearLayout(this).apply {
@@ -907,7 +891,7 @@ class TamagotchiActivity : Activity() {
         return row
     }
 
-    /** Игра 8 «Зеркало»: куда он наклонился? Жми стрелку. Нужно 5 подряд. */
+    /** Игра 8 «Зеркало»: куда он наклонился? Жми стрелку. Нужно 5 подряд. Логика — в Rust. */
     private fun gameMirror() {
         val ti = I18n.t(lang)
         val (root, status, dlg) = newGameShell(
@@ -946,8 +930,7 @@ class TamagotchiActivity : Activity() {
         }
         row.addView(left)
         row.addView(right)
-        var combo = 0
-        var side = -1f
+        val game = MirrorHandle(System.currentTimeMillis())
         var accepting = false
         var over = false
         val jobs = ArrayList<Runnable>()
@@ -967,8 +950,7 @@ class TamagotchiActivity : Activity() {
         }
         fun ask() {
             if (over) return
-            side = if (kotlin.random.Random.nextBoolean()) -1f else 1f
-            pet.translationX = side * dp(80).toFloat()
+            pet.translationX = if (game.currentSide() == LeanSide.LEFT) -dp(80).toFloat() else dp(80).toFloat()
             accepting = true
             left.isEnabled = true
             right.isEnabled = true
@@ -979,17 +961,15 @@ class TamagotchiActivity : Activity() {
             accepting = false
             left.isEnabled = false
             right.isEnabled = false
-            val good = (rightSide && side > 0f) || (!rightSide && side < 0f)
-            if (good) {
-                combo++
-                status.text = (ti["tg_mirror_combo"] as String).format(combo)
-                if (combo >= 5) {
+            when (val o = game.pick(if (rightSide) LeanSide.RIGHT else LeanSide.LEFT)) {
+                MirrorOutcome.Win -> {
                     win()
                     return
                 }
-            } else {
-                combo = 0
-                status.text = (ti["tg_mirror_combo"] as String).format(combo)
+                is MirrorOutcome.Streak ->
+                    status.text = (ti["tg_mirror_combo"] as String).format(o.n)
+                MirrorOutcome.Reset ->
+                    status.text = (ti["tg_mirror_combo"] as String).format(0)
             }
             pet.translationX = 0f
             val next = Runnable { ask() }
@@ -1004,7 +984,6 @@ class TamagotchiActivity : Activity() {
         dlg.setOnDismissListener { stop() }
         showDialog(dlg)
     }
-
     /** Игра 9 «Прыжок»: перепрыгни 6 препятствий. Логика и физика — в Rust-ядре. */
     private fun gameJump() {
         val ti = I18n.t(lang)
