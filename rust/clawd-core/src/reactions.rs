@@ -5,7 +5,7 @@ use crate::anim::Clip;
 /// Одно событие одного типа не чаще раза в 30 секунд.
 pub const COOLDOWN_MS: i64 = 30_000;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum ReactionEvent {
     TouchTap,
     Shake,
