@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Handler
+import android.os.SystemClock
 import android.os.Looper
 import android.view.Gravity
 import android.view.MotionEvent
@@ -31,6 +32,7 @@ class TamagotchiActivity : Activity() {
 
     private companion object {
         const val TICK_MS = 5_000L
+        const val GAME_TICK_MS = 33L
     }
 
     private lateinit var prefs: Prefs
@@ -1052,6 +1054,10 @@ class TamagotchiActivity : Activity() {
             dlg.dismiss()
             draw()
         }
+        val obstacleW = px(14).toInt()
+        val obstacleH = px(18).toInt()
+        var lastScore = -1
+        var nextAt = 0L
         val gameLoop = object : Runnable {
             override fun run() {
                 if (over) return
@@ -1061,27 +1067,39 @@ class TamagotchiActivity : Activity() {
                 while (obstacleViews.size < f.obstacles.size) {
                     obstacleViews.add(View(this@TamagotchiActivity).apply {
                         setBackgroundColor(accent())
-                        field.addView(this)
+                        // Размер фиксирован: дальше двигаем только translationX,
+                        // без requestLayout на каждом кадре.
+                        field.addView(
+                            this,
+                            FrameLayout.LayoutParams(
+                                obstacleW, obstacleH, Gravity.BOTTOM or Gravity.START,
+                            ),
+                        )
                     })
                 }
                 for (i in obstacleViews.indices) {
                     val v = obstacleViews[i]
                     if (i < f.obstacles.size) {
-                        val o = f.obstacles[i]
                         v.visibility = View.VISIBLE
-                        v.translationX = px(o.x)
-                        v.layoutParams = FrameLayout.LayoutParams(
-                            px(o.width).toInt(), px(18).toInt(), Gravity.BOTTOM or Gravity.START,
-                        )
+                        v.translationX = px(f.obstacles[i].x)
                     } else {
                         v.visibility = View.GONE
                     }
                 }
-                status.text = (ti["tg_jump_score"] as String).format(f.score)
+                if (f.score != lastScore) {
+                    lastScore = f.score
+                    status.text = (ti["tg_jump_score"] as String).format(f.score)
+                }
                 when (f.state) {
                     JumpState.WON -> finish(true)
                     JumpState.LOST -> finish(false)
-                    JumpState.RUNNING -> handler.postDelayed(this, 33L)
+                    JumpState.RUNNING -> {
+                        // Ровный темп: следующий кадр по абсолютному времени.
+                        val now = SystemClock.uptimeMillis()
+                        if (nextAt < now - 100) nextAt = now
+                        nextAt += GAME_TICK_MS
+                        handler.postDelayed(this, (nextAt - now).coerceAtLeast(1L))
+                    }
                 }
             }
         }
