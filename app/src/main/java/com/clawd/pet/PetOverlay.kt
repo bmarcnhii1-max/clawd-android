@@ -10,7 +10,15 @@ import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
+import com.clawd.pet.rust.AnimatorHandle
+import com.clawd.pet.rust.ArmsKind
+import com.clawd.pet.rust.BodyParams
+import com.clawd.pet.rust.Clip
+import com.clawd.pet.rust.EyesKind
+import com.clawd.pet.rust.LegsKind
+import com.clawd.pet.rust.ReactionEvent
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.Choreographer
@@ -198,31 +206,60 @@ class PetOverlay(private val context: Context, private val prefs: Prefs) {
     private var positionDirty = false
     private var frameErrors = 0
     private val idleKick = Runnable { armFrame() }
+    private var animator: AnimatorHandle? = null
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
             framePending = false
             if (!added) return
             try {
                 val nowMs = frameTimeNanos / 1_000_000L
-                if (isActiveFrame()) {
-                    lastFrameStepMs = nowMs
-                    step()
-                    positionDirty = false
-                    armFrame()
-                } else {
-                    val gap = if (state == STATE_SLEEP) 1000L else 50L
-                    if (nowMs - lastFrameStepMs >= gap) {
+                val anim = animator
+                if (anim != null) {
+                    // Каденс покоя/сна решает Rust-аниматор; движение (полёт, ходьба,
+                    // drag) по-прежнему шагает каждый vsync.
+                    anim.setSleeping(state == STATE_SLEEP, nowMs)
+                    anim.setScreenOn(screenActive, nowMs)
+                    anim.setPowerSave(powerSaveMode())
+                    val needsMove = isActiveFrame() || positionDirty
+                    val decision = anim.tick(nowMs)
+                    if (decision.draw || needsMove) {
                         lastFrameStepMs = nowMs
                         step()
+                        positionDirty = false
                     }
-                    handler.removeCallbacks(idleKick)
-                    handler.postDelayed(idleKick, gap)
+                    val delay = if (needsMove) 0L else (decision.nextAtMs - nowMs).coerceIn(16L, 1000L)
+                    if (delay <= 16L) {
+                        armFrame()
+                    } else {
+                        handler.removeCallbacks(idleKick)
+                        handler.postDelayed(idleKick, delay)
+                    }
+                } else {
+                    val gap = if (state == STATE_SLEEP) 1000L else 50L
+                    if (isActiveFrame()) {
+                        lastFrameStepMs = nowMs
+                        step()
+                        positionDirty = false
+                        armFrame()
+                    } else {
+                        if (nowMs - lastFrameStepMs >= gap) {
+                            lastFrameStepMs = nowMs
+                            step()
+                        }
+                        handler.removeCallbacks(idleKick)
+                        handler.postDelayed(idleKick, gap)
+                    }
                 }
                 frameErrors = 0
             } catch (_: Exception) {
                 frameErrors++
                 if (frameErrors <= 10) handler.postDelayed(idleKick, 2000L)
             }
+        }
+
+        private fun powerSaveMode(): Boolean {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            return pm?.isPowerSaveMode ?: false
         }
     }
 
@@ -417,6 +454,7 @@ class PetOverlay(private val context: Context, private val prefs: Prefs) {
         lastFrameStepMs = 0L
         nextBlink = now + 2000L
         nextAction = now + 4000L
+        animator = RustCore.newAnimator(now)
         armFrame()
         handler.removeCallbacks(greetingRunnable)
         handler.postDelayed(greetingRunnable, 700L)
@@ -816,6 +854,8 @@ class PetOverlay(private val context: Context, private val prefs: Prefs) {
     }
 
     private fun cellHash(cx: Int, cy: Int): Float {
+        val r = RustCore.cellHash(cx, cy)
+        if (r >= 0f) return r
         var h = cx * 374761393 + cy * 668265263
         h = (h xor (h shr 13)) * 1274126177
         h = h xor (h shr 16)
@@ -966,23 +1006,47 @@ class PetOverlay(private val context: Context, private val prefs: Prefs) {
 
     private fun say(category: String, duration: Long = BUBBLE_MS) {
         if (!prefs.phrases) return
-        val options = Phrases.get(prefs.lang)[category] ?: return
-        if (options.isEmpty()) return
-        bubbleText = options[random.nextInt(options.size)]
+        // Текст выбирает Rust-ядро (phrases); сид — нанотаймер, как раньше Random.
+        val text = RustCore.pickPhrase(prefs.lang, category, System.nanoTime()) ?: return
+        bubbleText = text
+        bubbleUntil = uptime() + duration
+    }
+
+    /** Речь с готовым текстом от сервиса (фраза уже выбрана Rust-ядром). */
+    fun speakText(text: String, duration: Long = BUBBLE_MS) {
+        if (!prefs.phrases) return
+        bubbleText = text
         bubbleUntil = uptime() + duration
     }
 
     /** Публичная «речь» для сервиса: напоминания, жалобы тамагочи. */
     fun speak(category: String, duration: Long = BUBBLE_MS) = say(category, duration)
 
-    /** Реакция на встряску телефона. */
-    fun scare() {
+    /**
+     * Реакция на событие телефона: клип и кулдаун выбирает Rust (reactions),
+     * здесь только показ через существующие состояния оверлея.
+     */
+    fun reactTo(event: ReactionEvent) {
         if (state == STATE_FLEE) return
-        if (state == STATE_SLEEP) wake()
-        hop(85f)
-        setExpr("surprised", 1200L)
-        squashUntil = uptime() + 120L
-        say("shake")
+        val clip = RustCore.react(event, state == STATE_SLEEP, prefs.tgAlive, uptime()) ?: return
+        animator?.play(clip, uptime())
+        when (clip) {
+            Clip.HAPPY -> {
+                if (state == STATE_SLEEP) wake()
+                setExpr("happy", 1500L)
+                hop(45f)
+            }
+            Clip.SURPRISED -> {
+                if (state == STATE_SLEEP) wake()
+                setExpr("surprised", 1000L)
+                squashUntil = uptime() + 120L
+                if (event == ReactionEvent.SHAKE) say("shake")
+            }
+            Clip.DANCE -> setDance(true)
+            Clip.FLEE -> setExpr("angry", 1500L)
+            else -> Unit
+        }
+        armFrame()
     }
 
     fun setDance(active: Boolean) {
@@ -1415,25 +1479,13 @@ class PetOverlay(private val context: Context, private val prefs: Prefs) {
     }
 
     private fun drawSleepPile(canvas: Canvas, ox: Float, oy: Float) {
-        val bodyColor = Sprite.bodyColor(prefs.color)
-        val eyeColor = Sprite.eyeColor(prefs.color)
         val u = unit
         val baseY = oy + bodyH * 0.78f
-
-        fun cell(cx: Int, cy: Int, color: Int) {
-            paintBody.color = color
-            canvas.drawRect(ox + cx * u, baseY + cy * u, ox + (cx + 1) * u, baseY + (cy + 1) * u, paintBody)
+        for (c in RustCore.sleepPileCells(prefs.color)) {
+            paintBody.color = c.color.toInt()
+            canvas.drawRect(ox + c.x0 * u, baseY + c.y0 * u, ox + c.x1 * u, baseY + c.y1 * u, paintBody)
         }
-
-        for (cx in 4..13) cell(cx, 0, bodyColor)
-        for (cx in 5..12) cell(cx, -1, bodyColor)
-        for (cx in 7..10) cell(cx, -2, bodyColor)
-        cell(7, -1, eyeColor)
-        cell(10, -1, eyeColor)
-        cell(6, 0, eyeColor)
-        cell(11, 0, eyeColor)
     }
-
     private fun drawParticle(canvas: Canvas, p: Particle) {
         if (p.type == "block") {
             paintParticle.color = Sprite.bodyColor(prefs.color)
@@ -1469,156 +1521,45 @@ class PetOverlay(private val context: Context, private val prefs: Prefs) {
         blush: Boolean,
         mouth: String?,
     ) {
+        // Геометрия тела — в Rust (sprite_body); здесь выбор позы и вывод rect-ов.
+        val params = BodyParams(
+            eyes = when (eyes) {
+                "blink" -> EyesKind.BLINK
+                "happy" -> EyesKind.HAPPY
+                "surprised" -> EyesKind.SURPRISED
+                "dizzy" -> EyesKind.DIZZY
+                "sleep" -> EyesKind.SLEEP
+                "angry" -> EyesKind.ANGRY
+                else -> EyesKind.NORMAL
+            },
+            arms = when (arms) {
+                "up" -> ArmsKind.UP
+                "tuck" -> ArmsKind.TUCK
+                "wave1" -> ArmsKind.WAVE1
+                "wave2" -> ArmsKind.WAVE2
+                else -> ArmsKind.NORMAL
+            },
+            legs = when (legs) {
+                "walk1" -> LegsKind.WALK1
+                "walk2" -> LegsKind.WALK2
+                "dangle" -> LegsKind.DANGLE
+                "dangle1" -> LegsKind.DANGLE1
+                "dangle2" -> LegsKind.DANGLE2
+                "tuck" -> LegsKind.TUCK
+                else -> LegsKind.STAND
+            },
+            squash = squash,
+            blush = blush,
+            mouthOpen = mouth == "open",
+            look = look,
+            dissolve = dissolve,
+            paletteIndex = prefs.color,
+        )
         val u = unit
-        val bodyColor = Sprite.bodyColor(prefs.color)
-        val eyeColor = Sprite.eyeColor(prefs.color)
-        val blushColor = blend(bodyColor, 0xFFFF4F79.toInt(), 0.5f)
-
-        fun px(x0: Int, y0: Int, x1: Int, y1: Int, color: Int) {
-            paintBody.color = color
-            if (dissolve <= 0f) {
-                canvas.drawRect(ox + x0 * u, oy + y0 * u, ox + x1 * u, oy + y1 * u, paintBody)
-                return
-            }
-            for (cy in y0 until y1) {
-                for (cx in x0 until x1) {
-                    if (cellHash(cx, cy) < dissolve) continue
-                    canvas.drawRect(
-                        ox + cx * u,
-                        oy + cy * u,
-                        ox + (cx + 1) * u,
-                        oy + (cy + 1) * u,
-                        paintBody,
-                    )
-                }
-            }
+        for (c in RustCore.bodyCells(params)) {
+            paintBody.color = c.color.toInt()
+            canvas.drawRect(ox + c.x0 * u, oy + c.y0 * u, ox + c.x1 * u, oy + c.y1 * u, paintBody)
         }
-
-        var left = 3
-        var right = 15
-        var top = 3
-        var bottom = 10
-        if (squash > 0) {
-            left = 2
-            right = 16
-            top = 5
-        } else if (squash < 0) {
-            left = 4
-            right = 14
-            top = 2
-        }
-        if (legs == "tuck") {
-            top += 1
-            bottom += 1
-        }
-
-        val heights = when (legs) {
-            "walk1" -> intArrayOf(1, 2, 1, 2)
-            "walk2" -> intArrayOf(2, 1, 2, 1)
-            "dangle" -> intArrayOf(3, 3, 3, 3)
-            "dangle1" -> intArrayOf(3, 2, 3, 2)
-            "dangle2" -> intArrayOf(2, 3, 2, 3)
-            "tuck" -> intArrayOf(1, 1, 1, 1)
-            else -> intArrayOf(2, 2, 2, 2)
-        }
-        val cols = intArrayOf(left + 1, left + 3, right - 4, right - 2)
-        for (i in 0 until 4) {
-            px(cols[i], bottom, cols[i] + 1, bottom + heights[i], bodyColor)
-        }
-
-        fun arm(side: Int, style: String) {
-            when (style) {
-                "up" -> if (side < 0) {
-                    px(left - 2, top - 1, left - 1, top + 3, bodyColor)
-                    px(left - 1, top + 2, left, top + 3, bodyColor)
-                } else {
-                    px(right + 1, top - 1, right + 2, top + 3, bodyColor)
-                    px(right, top + 2, right + 1, top + 3, bodyColor)
-                }
-                "tuck" -> if (side < 0) {
-                    px(left - 1, top + 3, left, top + 5, bodyColor)
-                } else {
-                    px(right, top + 3, right + 1, top + 5, bodyColor)
-                }
-                else -> if (side < 0) {
-                    px(left - 2, top + 3, left, top + 5, bodyColor)
-                } else {
-                    px(right, top + 3, right + 2, top + 5, bodyColor)
-                }
-            }
-        }
-
-        var leftArm = arms
-        var rightArm = arms
-        if (arms == "wave1") {
-            leftArm = "up"
-            rightArm = "normal"
-        } else if (arms == "wave2") {
-            leftArm = "normal"
-            rightArm = "up"
-        }
-        arm(-1, leftArm)
-        arm(1, rightArm)
-
-        px(left, top, right, bottom, bodyColor)
-
-        val ey = top + 2
-        for (side in intArrayOf(-1, 1)) {
-            val cx = if (side < 0) left + 3 + look else right - 4 + look
-            when (eyes) {
-                "blink" -> px(cx, ey + 1, cx + 1, ey + 2, eyeColor)
-                "happy" -> {
-                    px(cx - 1, ey + 1, cx, ey + 2, eyeColor)
-                    px(cx, ey, cx + 1, ey + 1, eyeColor)
-                    px(cx + 1, ey + 1, cx + 2, ey + 2, eyeColor)
-                }
-                "surprised" -> px(cx, ey - 1, cx + 1, ey + 2, eyeColor)
-                "dizzy" -> {
-                    px(cx - 1, ey - 1, cx, ey, eyeColor)
-                    px(cx + 1, ey - 1, cx + 2, ey, eyeColor)
-                    px(cx, ey, cx + 1, ey + 1, eyeColor)
-                    px(cx - 1, ey + 1, cx, ey + 2, eyeColor)
-                    px(cx + 1, ey + 1, cx + 2, ey + 2, eyeColor)
-                }
-                "sleep" -> px(cx - 1, ey + 1, cx + 2, ey + 2, eyeColor)
-                "angry" -> {
-                    px(cx, ey, cx + 1, ey + 2, eyeColor)
-                    val brow = if (side < 0) cx - 1 else cx + 1
-                    px(brow, ey - 1, brow + 1, ey, eyeColor)
-                }
-                else -> px(cx, ey, cx + 1, ey + 2, eyeColor)
-            }
-            if (blush) {
-                if (side < 0) {
-                    px(cx - 2, ey + 2, cx, ey + 3, blushColor)
-                } else {
-                    px(cx + 1, ey + 2, cx + 3, ey + 3, blushColor)
-                }
-            }
-        }
-
-        if (mouth != null) {
-            val mx = (left + right) / 2
-            val my = ey + 2
-            if (mouth == "open") {
-                px(mx - 1, my, mx + 1, max(my + 1, min(my + 2, bottom)), eyeColor)
-            } else {
-                px(mx - 1, my, mx + 1, my + 1, eyeColor)
-            }
-        }
-    }
-
-    private fun blend(a: Int, b: Int, t: Float): Int {
-        val ar = (a shr 16) and 0xFF
-        val ag = (a shr 8) and 0xFF
-        val ab = a and 0xFF
-        val br = (b shr 16) and 0xFF
-        val bg = (b shr 8) and 0xFF
-        val bb = b and 0xFF
-        val r = (ar + (br - ar) * t).toInt()
-        val g = (ag + (bg - ag) * t).toInt()
-        val bl = (ab + (bb - ab) * t).toInt()
-        return (0xFF shl 24) or (r shl 16) or (g shl 8) or bl
     }
 
     private fun drawBubble(canvas: Canvas, now: Long) {

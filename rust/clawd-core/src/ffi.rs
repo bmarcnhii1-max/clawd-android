@@ -14,6 +14,10 @@ use crate::games_pairs::{Card, FlipOutcome, PairsGame, PairsState};
 use crate::games_simon::{SimonGame, SimonOutcome, SimonState};
 use crate::sounds::{NoiseBurst, PurrSpec, SweepTone};
 use crate::tg_actions::TgAction;
+use crate::anim::{Animator, Clip, FrameCommand};
+use crate::preview::{PreviewFrame, PreviewHandle as CorePreview, PreviewMode};
+use crate::reactions::{ReactionEvent, ReactionState};
+use crate::sprite_body::{ArmsKind, BodyParams, EyesKind, LegsKind};
 use crate::tg::{self, TgState};
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -439,6 +443,152 @@ pub fn purr_spec() -> PurrSpec {
 pub fn munch_noises() -> Vec<NoiseBurst> {
     crate::sounds::munch_noises()
 }
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct FrameDecision {
+    pub draw: bool,
+    pub clip: Clip,
+    pub frame: u32,
+    pub next_at_ms: i64,
+}
+
+#[derive(uniffi::Object)]
+pub struct AnimatorHandle {
+    inner: Mutex<Animator>,
+}
+
+#[uniffi::export]
+impl AnimatorHandle {
+    #[uniffi::constructor]
+    pub fn new(now_ms: i64) -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(Animator::new(now_ms)) })
+    }
+
+    pub fn set_sleeping(&self, sleeping: bool, now_ms: i64) {
+        lock(&self.inner).set_sleeping(sleeping, now_ms);
+    }
+
+    pub fn set_screen_on(&self, on: bool, now_ms: i64) {
+        lock(&self.inner).set_screen_on(on, now_ms);
+    }
+
+    pub fn set_power_save(&self, on: bool) {
+        lock(&self.inner).set_power_save(on);
+    }
+
+    pub fn play(&self, clip: Clip, now_ms: i64) {
+        lock(&self.inner).play(clip, now_ms);
+    }
+
+    pub fn tick(&self, now_ms: i64) -> FrameDecision {
+        match lock(&self.inner).tick(now_ms) {
+            FrameCommand::Draw { clip, frame } => FrameDecision {
+                draw: true,
+                clip,
+                frame,
+                next_at_ms: now_ms,
+            },
+            FrameCommand::NextAt(at) => FrameDecision {
+                draw: false,
+                clip: Clip::Idle,
+                frame: 0,
+                next_at_ms: at,
+            },
+            FrameCommand::Static => FrameDecision {
+                draw: false,
+                clip: Clip::Idle,
+                frame: 0,
+                next_at_ms: i64::MAX,
+            },
+        }
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct ReactionHandle {
+    inner: Mutex<ReactionState>,
+}
+
+#[uniffi::export]
+impl ReactionHandle {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(ReactionState::new()) })
+    }
+
+    pub fn set_sleeping(&self, sleeping: bool) {
+        lock(&self.inner).sleeping = sleeping;
+    }
+
+    pub fn set_alive(&self, alive: bool) {
+        lock(&self.inner).alive = alive;
+    }
+
+    pub fn react(&self, event: ReactionEvent, now_ms: i64) -> Option<Clip> {
+        crate::reactions::react(event, &mut lock(&self.inner), now_ms)
+    }
+}
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct BodyCell {
+    pub x0: i32,
+    pub y0: i32,
+    pub x1: i32,
+    pub y1: i32,
+    pub color: u32,
+}
+
+fn to_body_cell(c: &crate::sprite_body::CellRect) -> BodyCell {
+    BodyCell { x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, color: c.color }
+}
+
+#[uniffi::export]
+pub fn body_cells(params: BodyParams) -> Vec<BodyCell> {
+    crate::sprite_body::body_cells(&params).iter().map(to_body_cell).collect()
+}
+
+#[uniffi::export]
+pub fn sleep_pile_cells(palette_index: i32) -> Vec<BodyCell> {
+    crate::sprite_body::sleep_pile_cells(palette_index).iter().map(to_body_cell).collect()
+}
+
+#[uniffi::export]
+pub fn cell_hash(cx: i32, cy: i32) -> f32 {
+    crate::sprite_body::cell_hash(cx, cy)
+}
+
+#[derive(uniffi::Object)]
+pub struct PreviewHandle {
+    inner: Mutex<CorePreview>,
+}
+
+#[uniffi::export]
+impl PreviewHandle {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(CorePreview::new()) })
+    }
+
+    pub fn set_mode(&self, mode: PreviewMode) {
+        lock(&self.inner).set_mode(mode);
+    }
+
+    pub fn set_vigor(&self, vigor: f32) {
+        lock(&self.inner).set_vigor(vigor);
+    }
+
+    pub fn burst(&self, kind: u32, view_w_units: f32, view_h_units: f32, seed: i64) {
+        lock(&self.inner).burst(kind, view_w_units, view_h_units, seed as u64);
+    }
+
+    pub fn frame(
+        &self,
+        running: bool,
+        visible: bool,
+        color_index: i32,
+        dt_ms: i64,
+    ) -> PreviewFrame {
+        lock(&self.inner).frame(running, visible, color_index, dt_ms)
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -562,6 +712,55 @@ mod tests {
         assert_eq!(chirp_sweeps().len(), 2);
         assert!(purr_spec().carrier_hz > 0.0);
         assert_eq!(munch_noises().len(), 3);
+    }
+
+    #[test]
+    fn animator_handle_static_when_screen_off() {
+        let h = AnimatorHandle::new(0);
+        h.set_screen_on(false, 0);
+        let d = h.tick(1000);
+        assert!(!d.draw);
+    }
+
+    #[test]
+    fn animator_handle_burst_draws() {
+        let h = AnimatorHandle::new(0);
+        h.play(Clip::Happy, 0);
+        let d = h.tick(0);
+        assert!(d.draw);
+        assert_eq!(d.clip, Clip::Happy);
+        assert_eq!(d.frame, 1);
+    }
+
+    #[test]
+    fn reaction_handle_cooldown() {
+        let h = ReactionHandle::new();
+        assert_eq!(h.react(ReactionEvent::TouchTap, 0), Some(Clip::Happy));
+        assert_eq!(h.react(ReactionEvent::TouchTap, 1000), None);
+    }
+
+    #[test]
+    fn preview_handle_alive_frame_has_body() {
+        let h = PreviewHandle::new();
+        let f = h.frame(true, true, 0, 16);
+        assert!(f.cells.iter().any(|c| c.x0 == 3 && c.y0 == 3 && c.x1 == 15 && c.y1 == 10));
+        assert_eq!(f.step_delay_ms, 16);
+    }
+
+    #[test]
+    fn body_cells_export_contains_body() {
+        let cells = body_cells(BodyParams {
+            eyes: EyesKind::Normal,
+            arms: ArmsKind::Normal,
+            legs: LegsKind::Stand,
+            squash: 0,
+            blush: false,
+            mouth_open: false,
+            look: 0,
+            dissolve: 0.0,
+            palette_index: 0,
+        });
+        assert!(cells.iter().any(|c| c.x0 == 3 && c.y0 == 3 && c.x1 == 15 && c.y1 == 10));
     }
 
     #[test]

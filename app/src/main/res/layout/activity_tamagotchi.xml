@@ -53,7 +53,7 @@
                     android:id="@+id/tvTgStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="8dp"
                     android:textColor="@color/muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -73,9 +73,9 @@
             android:background="@drawable/card_bg"
             android:orientation="vertical"
             android:paddingStart="10dp"
-            android:paddingTop="6dp"
+            android:paddingTop="8dp"
             android:paddingEnd="10dp"
-            android:paddingBottom="6dp">
+            android:paddingBottom="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -236,7 +236,7 @@
                 android:id="@+id/btnTgPlay"
                 android:layout_width="0dp"
                 android:layout_height="42dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
@@ -249,7 +249,7 @@
                 android:id="@+id/btnTgSleep"
                 android:layout_width="0dp"
                 android:layout_height="42dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
@@ -262,7 +262,7 @@
                 android:id="@+id/btnTgTreat"
                 android:layout_width="0dp"
                 android:layout_height="42dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
@@ -290,53 +290,53 @@
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnTgGame2"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnTgGame3"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnTgGame4"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Мини-игры: ряд 2 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
             <Button
@@ -349,53 +349,53 @@
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnTgGame6"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnTgGame7"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnTgGame8"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Мини-игры: ряд 3 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
             <Button
@@ -408,20 +408,20 @@
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnTgGame10"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/ripple_soft"
                 android:elevation="0dp"
                 android:stateListAnimator="@null"
                 android:textAllCaps="false"
                 android:textColor="@color/text"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Вторая жизнь -->
@@ -441,13 +441,13 @@
                 android:layout_height="wrap_content"
                 android:lineSpacingExtra="2dp"
                 android:textColor="@color/muted"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
 
             <EditText
                 android:id="@+id/etTgCode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:backgroundTint="@color/accent"
                 android:inputType="text"
                 android:singleLine="true"

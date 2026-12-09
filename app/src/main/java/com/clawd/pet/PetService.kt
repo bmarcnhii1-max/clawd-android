@@ -17,6 +17,8 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import com.clawd.pet.rust.ReactionEvent
+import java.util.Calendar
 
 class PetService : Service() {
 
@@ -90,10 +92,12 @@ class PetService : Service() {
     /** Проверка состояния тамагочи: питомец в оверлее жалуется, если всё плохо. */
     private val tgCheck: Runnable = Runnable {
         Tg.applyDecay(prefs)
-        if (prefs.tgAlive && !userHidden && prefs.phrases &&
-            Tg.worst(prefs) <= 2 && kotlin.random.Random.nextFloat() < 0.35f
-        ) {
-            overlay?.speak("care", 3200L)
+        if (prefs.tgAlive && !userHidden && prefs.phrases) {
+            // Гейт «жаловаться» (худший стат + шанс) и выбор фразы — в Rust.
+            val text = RustCore.carePhrase(
+                prefs.lang, Tg.worst(prefs), prefs.tgAlive, System.nanoTime(),
+            )
+            if (text != null) overlay?.speakText(text, 3200L)
         }
         handler.postDelayed(tgCheck, 60_000L)
     }
@@ -101,7 +105,8 @@ class PetService : Service() {
     /** Раз в полчаса — заботливое напоминание (попить воды, разомнуться). */
     private val remindCheck: Runnable = Runnable {
         if (prefs.phrases && !userHidden && screenOn) {
-            overlay?.speak("remind", 4000L)
+            val text = RustCore.remindPhrase(prefs.lang, System.nanoTime())
+            if (text != null) overlay?.speakText(text, 4000L)
         }
         handler.postDelayed(remindCheck, 30L * 60_000L)
     }
@@ -118,7 +123,7 @@ class PetService : Service() {
                 val now = android.os.SystemClock.elapsedRealtime()
                 if (now - last > 2500L) {
                     last = now
-                    overlay?.scare()
+                    overlay?.reactTo(ReactionEvent.SHAKE)
                 }
             }
         }
@@ -142,6 +147,12 @@ class PetService : Service() {
                     screenOn = true
                     overlay?.screenActive = true
                     maybeShow()
+                    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                    when (hour) {
+                        in 5..11 -> overlay?.reactTo(ReactionEvent.MORNING)
+                        in 22..23, in 0..4 -> overlay?.reactTo(ReactionEvent.NIGHT)
+                        else -> Unit
+                    }
                 }
                 Intent.ACTION_BATTERY_LOW -> {
                     batteryLow = true
@@ -151,6 +162,13 @@ class PetService : Service() {
                     batteryLow = false
                     maybeShow()
                 }
+                Intent.ACTION_POWER_CONNECTED -> overlay?.reactTo(ReactionEvent.POWER_CONNECTED)
+                Intent.ACTION_HEADSET_PLUG -> {
+                    if (intent.getIntExtra("state", 0) == 1) {
+                        overlay?.reactTo(ReactionEvent.HEADSET_PLUG)
+                    }
+                }
+                Intent.ACTION_USER_PRESENT -> overlay?.reactTo(ReactionEvent.USER_UNLOCK)
             }
         }
     }
@@ -213,6 +231,9 @@ class PetService : Service() {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_BATTERY_LOW)
             addAction(Intent.ACTION_BATTERY_OKAY)
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_HEADSET_PLUG)
+            addAction(Intent.ACTION_USER_PRESENT)
         }
         try {
             if (Build.VERSION.SDK_INT >= 33) {

@@ -27,9 +27,9 @@ pub const RU_IDLE: &[&str] = &[
     "Хм…",
     "Думаю…",
     "Можно я тут посижу?",
-    "Ты молодец!",
+    "Ты молодец",
     "Не забудь попить воды",
-    "Пип-пип!",
+    "Пип-пип",
     "*оглядывается*",
     "Пишу код… шучу",
 ];
@@ -66,9 +66,9 @@ pub const EN_IDLE: &[&str] = &[
     "Hmm…",
     "Thinking…",
     "Mind if I sit here?",
-    "You're doing great!",
+    "You're doing great",
     "Don't forget to drink water",
-    "Beep-boop!",
+    "Beep-boop",
     "*looks around*",
     "Writing code… just kidding",
 ];

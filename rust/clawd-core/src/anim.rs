@@ -4,7 +4,7 @@
 /// Потолок активной анимации: 30 FPS (1000/30 = 33.3 → 34 мс).
 pub const FRAME_MS: i64 = 34;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum Clip {
     Idle,
     Sleep,

@@ -1103,7 +1103,7 @@ class TamagotchiActivity : Activity() {
             ti["tg_pairs_rule"] as String,
             ti["tg_close"] as String,
         )
-        val glyphs = arrayOf("♥", "z", "✦", "♪", "💩", "★")
+        val glyphs = arrayOf("♥", "z", "✦", "♪", "✿", "★")
         val game = PairsHandle(System.currentTimeMillis())
         val cells = ArrayList<Button>()
         val grid = LinearLayout(this).apply {
@@ -1334,6 +1334,6 @@ class TamagotchiActivity : Activity() {
         bar.progressTintList = ColorStateList.valueOf(
             resources.getColor(color, theme),
         )
-        valView.setTextColor(resources.getColor(color, theme))
+        valView.setTextColor(resources.getColor(R.color.muted, theme))
     }
 }
