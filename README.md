@@ -143,7 +143,7 @@ Prebuilt APKs live in [Releases](https://github.com/bmarcnhii1-max/clawd-android
 
 | Version | Contents |
 | --- | --- |
-| [v1.4.3](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.4.3) | `app-release.apk` — signed/minified release build (Clawd Pet key); `app-debug.apk` — debug build |
+| [v1.5.0](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.5.0) | `app-release.apk` — signed/minified release build (Clawd Pet key); `app-debug.apk` — debug build |
 | [v1.4.2](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.4.2) | `clawd-1.4.2-release.apk` — signed release build (Clawd Pet key); `app-debug.apk` — debug build |
 | [v1.4.1](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.4.1) | `clawd-1.4.1-release.apk` — signed release build (Clawd Pet key); `app-debug.apk` — debug build |
 | [v1.4.0](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.4.0) | `clawd-1.4.0-release.apk` — signed release build (Clawd Pet key); `app-debug.apk` — debug build |

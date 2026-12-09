@@ -18,6 +18,30 @@ impl Rng {
     }
 
     pub fn below(&mut self, n: u64) -> u64 {
-        self.next_u64() % n
+        // n == 0: return 0 instead of panicking on modulo by zero (FFI hardening).
+        if n == 0 {
+            0
+        } else {
+            self.next_u64() % n
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn below_zero_returns_zero_instead_of_panicking() {
+        let mut rng = Rng::new(42);
+        assert_eq!(rng.below(0), 0);
+    }
+
+    #[test]
+    fn below_stays_in_range() {
+        let mut rng = Rng::new(7);
+        for _ in 0..100 {
+            assert!(rng.below(5) < 5);
+        }
     }
 }

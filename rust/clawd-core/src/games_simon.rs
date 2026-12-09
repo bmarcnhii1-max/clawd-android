@@ -96,7 +96,7 @@ impl SimonGame {
         if self.state != SimonState::Playing {
             return SimonOutcome::Lost;
         }
-        if pad != self.seq[self.pos] {
+        if self.seq.get(self.pos) != Some(&pad) {
             self.state = SimonState::Lost;
             return SimonOutcome::Lost;
         }

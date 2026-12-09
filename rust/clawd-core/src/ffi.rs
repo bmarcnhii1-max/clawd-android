@@ -16,11 +16,11 @@ use crate::sounds::{NoiseBurst, PurrSpec, SweepTone};
 use crate::tg_actions::TgAction;
 use crate::anim::{Animator, Clip, FrameCommand};
 use crate::overlay_brain::{
-    BrainCommand, BrainConfig, BrainSnapshot, BrainState, Metrics, OverlayBrain,
+    BrainCommand, BrainConfig, BrainSnapshot, Metrics, OverlayBrain,
 };
 use crate::preview::{PreviewFrame, PreviewHandle as CorePreview, PreviewMode};
 use crate::reactions::{ReactionEvent, ReactionState};
-use crate::sprite_body::{ArmsKind, BodyParams, EyesKind, LegsKind};
+use crate::sprite_body::BodyParams;
 use crate::tg::{self, TgState};
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -798,6 +798,8 @@ impl BrainHandle {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::overlay_brain::BrainState;
+    use crate::sprite_body::{ArmsKind, EyesKind, LegsKind};
 
     fn snapshot() -> TgSnapshot {
         TgSnapshot {

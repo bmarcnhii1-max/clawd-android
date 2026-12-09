@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.graphics.drawable.Icon
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
@@ -408,8 +409,20 @@ class PetService : Service() {
             .setContentText(if (userHidden) tr("paused") else tr("running"))
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(0, toggleLabel, toggle)
-            .addAction(0, tr("stop"), stop)
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(this, R.drawable.ic_pet_notif),
+                    toggleLabel,
+                    toggle,
+                ).build(),
+            )
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(this, R.drawable.ic_pet_notif),
+                    tr("stop"),
+                    stop,
+                ).build(),
+            )
         if (userHidden) {
             builder.setOngoing(false)
         }

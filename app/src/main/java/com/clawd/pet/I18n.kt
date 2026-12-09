@@ -106,7 +106,7 @@ object I18n {
             "paused" to "Питомец спрятан",
             "started" to "Питомец на экране",
             "hint" to "Тапай, перетаскивай, гладь долгим тапом. Швырни — полетит.",
-            "subtitle" to "1.4.3 · без интернета",
+            "subtitle" to "1.5.0 · без интернета",
             "sleep" to "Засыпает",
             "sleep_1m" to "1 мин",
             "sleep_3m" to "3 мин",
@@ -232,7 +232,7 @@ object I18n {
             "paused" to "Pet is hidden",
             "started" to "Pet is on the screen",
             "hint" to "Tap, drag, pet with a long press. Fling it and it flies.",
-            "subtitle" to "1.4.3 · no internet",
+            "subtitle" to "1.5.0 · no internet",
             "sleep" to "Falls asleep",
             "sleep_1m" to "1 min",
             "sleep_3m" to "3 min",
@@ -256,16 +256,16 @@ object I18n {
         ),
     )
 
-    fun t(lang: String): Map<String, Any> = TEXTS[lang] ?: TEXTS["ru"]!!
+    fun t(lang: String): Map<String, Any> = TEXTS[lang] ?: TEXTS["ru"] ?: emptyMap()
 
     /**
      * Безопасный доступ: вместо `as String` (TypeCastException на старте
      * при отсутствующем ключе) отдаём запасную локаль или сам ключ.
      */
     fun str(lang: String, key: String): String =
-        (t(lang)[key] as? String) ?: (TEXTS["ru"]!![key] as? String) ?: key
+        (t(lang)[key] as? String) ?: (TEXTS["ru"]?.get(key) as? String) ?: key
 
     @Suppress("UNCHECKED_CAST")
     fun list(lang: String, key: String): List<String> =
-        (t(lang)[key] as? List<String>) ?: (TEXTS["ru"]!![key] as? List<String>) ?: emptyList()
+        (t(lang)[key] as? List<String>) ?: (TEXTS["ru"]?.get(key) as? List<String>) ?: emptyList()
 }
