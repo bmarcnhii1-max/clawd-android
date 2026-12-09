@@ -13,7 +13,7 @@
 - Проверено на устройстве (com.clawd.pet.debug): превью, оверлей с бабблом, «Пары».
   R8 minifyReleaseWithR8 — SUCCESS. lintVital падает только на скачивании jar (сеть).
 
-## Осталось до 50/50 (примерно 1 200 строк переноса)
+## Осталось до 50/50 (Rust prod 3 568 vs Kotlin 5 030; нужно ~730 строк чистого сдвига)
 1. Мозг оверлея в Rust: stepGround/stepFly/stepFlee/stepHop/stepDissolve/stepTilt,
    tap-классификация и drag-физика из PetOverlay -> модуль overlay_brain с тестами;
    Kotlin остаётся окнами/рендером. Это самый большой оставшийся кусок (~600 строк Kotlin).
