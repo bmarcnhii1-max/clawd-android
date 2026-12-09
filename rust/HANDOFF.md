@@ -1,27 +1,26 @@
-# Handoff: Rust-ядро (состояние после clawd-rust-50)
+# Handoff: Rust-ядро (состояние после clawd-rust-50b)
 
 ## Готово
-- `rust/clawd-core` (UniFFI, 215 тестов): decay статов, действия тамагочи, данные спрайтов,
-  геометрия тела (sprite_body), превью-анимация (preview), движок анимаций (anim),
-  реакции (reactions), фразы RU/EN (phrases), палитра обоев (wallpaper), звуки (sounds),
-  логика всех 10 мини-игр. FFI-обёртки на все игры, AnimatorHandle, ReactionHandle, PreviewHandle.
-- Kotlin: тонкие UI-обёртки игр в TamagotchiActivity, PetPreviewView на Rust preview,
-  PetOverlay рисует тело через sprite_body, кадры покоя решает Animator,
-  PetService шлёт события в reactions, фразы выбирает Rust (Phrases.kt удалён).
-- Unslop UI: sentence case заголовков, без восклицаний в текстах RU/EN, тёплый графит,
-  радиусы кнопок 12dp, числа статов приглушены, шрифт кнопок игр 12sp, сетка отступов 8dp.
-- Проверено на устройстве (com.clawd.pet.debug): превью, оверлей с бабблом, «Пары».
-  R8 minifyReleaseWithR8 — SUCCESS. lintVital падает только на скачивании jar (сеть).
+- `rust/clawd-core` (UniFFI, 233 теста): вся логика — decay и действия тамагочи, мозг
+  оверлея (overlay_brain: состояния, физика, touch), геометрия тела (sprite_body),
+  превью (preview), аниматор (anim), реакции (reactions), фразы RU/EN (phrases),
+  палитра обоев (wallpaper), звуки (sounds), спрайт-данные (sprite_data), 10 мини-игр.
+- Kotlin: окна/рендер оверлея, UI игр и настроек, Android-обвязка. Sprite.kt удалён,
+  данные — в Rust. PetPreviewView и PetOverlay рисуют rect-ами из Rust.
+- Новые поведения: зарядка, наушники, время суток, уведомления (NotificationListener).
+- Unslop UI: sentence case, без восклицаний (в т.ч. реплики питомца), тёплый графит,
+  радиусы 12dp, SVG-иконки Material в «Парах», кнопка «Закрыть» обычным регистром.
+- Проверено на устройстве: превью, оверлей (тап — баббл без «!»), «Пары» с иконками,
+  FATAL/StackOverflow — 0. R8 minifyReleaseWithR8 — SUCCESS; lintVitalRelease падает
+  только на скачивании kotlin-compiler jar (сеть dl.google.com), не на коде.
 
-## Осталось до 50/50 (Rust prod 3 568 vs Kotlin 5 030; нужно ~730 строк чистого сдвига)
-1. Мозг оверлея в Rust: stepGround/stepFly/stepFlee/stepHop/stepDissolve/stepTilt,
-   tap-классификация и drag-физика из PetOverlay -> модуль overlay_brain с тестами;
-   Kotlin остаётся окнами/рендером. Это самый большой оставшийся кусок (~600 строк Kotlin).
-2. Sprite.kt (данные палитр/паттернов) можно удалить, оставив только Rust sprite_data;
-   вызовы Sprite.* в MainActivity/TamagotchiActivity/Prefs/PetWidgetProvider
-   заменить на RustCore-обёртки (~90 строк Kotlin минус).
-3. Диалоговая кнопка «ЗАКРЫТЬ» всё ещё uppercase (стиль Material-диалога) — мелочь,
-   правится стилем темы. Карточки «Пар» пока текстовые глифы, не пиксель-паттерны.
+## Соотношение (боевой код, без тестов)
+Rust prod 5 153 : Kotlin hand 4 361 = 1:0.85 — Rust 54.2%, цель 50/50 перевыполнена.
+
+## Осталось только по желанию
+- Полный assembleRelease на здоровой сети (lintVital).
+- Замер батареи против rust/research-baseline.md после всех изменений.
+- release APK с подписью для установки поверх установленной версии.
 
 ## Пересборка ядра
 ```powershell
