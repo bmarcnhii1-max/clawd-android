@@ -3,7 +3,17 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::games_jump::{JumpFrame, JumpGame};
+use crate::games_aim::{AimGame, AimOutcome, AimState, AimTarget};
+use crate::games_beat::{BeatGame, BeatOutcome, BeatState};
+use crate::games_catch::{CatchGame, CatchOutcome, CatchState};
+use crate::games_cups::{CupSwap, CupsGame, CupsState};
+use crate::games_hold::{HoldGame, HoldState};
+use crate::games_mirror::{LeanSide, MirrorGame, MirrorOutcome};
+use crate::games_moment::{MomentGame, MomentOutcome, MomentState};
 use crate::games_pairs::{Card, FlipOutcome, PairsGame, PairsState};
+use crate::games_simon::{SimonGame, SimonOutcome, SimonState};
+use crate::sounds::{NoiseBurst, PurrSpec, SweepTone};
+use crate::tg_actions::TgAction;
 use crate::tg::{self, TgState};
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -115,6 +125,320 @@ impl PairsHandle {
     }
 }
 
+#[uniffi::export]
+pub fn apply_tg_action(snapshot: TgSnapshot, action: TgAction, now_ms: i64) -> TgSnapshot {
+    let mut state = to_state(&snapshot);
+    crate::tg_actions::apply_action(&mut state, action, now_ms);
+    from_state(&state)
+}
+
+#[uniffi::export]
+pub fn pick_phrase(lang: String, category: String, seed: i64) -> Option<String> {
+    crate::phrases::pick_phrase(&lang, &category, seed as u64).map(|s| s.to_string())
+}
+
+#[uniffi::export]
+pub fn care_phrase(lang: String, worst: i32, alive: bool, seed: i64) -> Option<String> {
+    crate::phrases::care_phrase(&lang, worst, alive, seed as u64).map(|s| s.to_string())
+}
+
+#[uniffi::export]
+pub fn remind_phrase(lang: String, seed: i64) -> Option<String> {
+    crate::phrases::remind_phrase(&lang, seed as u64).map(|s| s.to_string())
+}
+
+#[derive(uniffi::Object)]
+pub struct MomentHandle {
+    inner: Mutex<MomentGame>,
+}
+
+#[uniffi::export]
+impl MomentHandle {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(MomentGame::new()) })
+    }
+
+    pub fn state(&self) -> MomentState {
+        lock(&self.inner).state()
+    }
+
+    pub fn attempts_left(&self) -> i32 {
+        lock(&self.inner).attempts_left()
+    }
+
+    pub fn position_at(&self, elapsed_ms: i64) -> i32 {
+        lock(&self.inner).position_at(elapsed_ms)
+    }
+
+    pub fn tap(&self, elapsed_ms: i64) -> MomentOutcome {
+        lock(&self.inner).tap(elapsed_ms)
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct MirrorHandle {
+    inner: Mutex<MirrorGame>,
+}
+
+#[uniffi::export]
+impl MirrorHandle {
+    #[uniffi::constructor]
+    pub fn new(seed: i64) -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(MirrorGame::new(seed as u64)) })
+    }
+
+    pub fn current_side(&self) -> LeanSide {
+        lock(&self.inner).current_side()
+    }
+
+    pub fn streak(&self) -> i32 {
+        lock(&self.inner).streak()
+    }
+
+    pub fn pick(&self, side: LeanSide) -> MirrorOutcome {
+        lock(&self.inner).pick(side)
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct CatchHandle {
+    inner: Mutex<CatchGame>,
+}
+
+#[uniffi::export]
+impl CatchHandle {
+    #[uniffi::constructor]
+    pub fn new(seed: i64) -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(CatchGame::new(seed as u64)) })
+    }
+
+    pub fn tick(&self, now_ms: i64) -> CatchState {
+        lock(&self.inner).tick(now_ms)
+    }
+
+    pub fn tap(
+        &self,
+        now_ms: i64,
+        dx_px: i32,
+        dy_px: i32,
+        half_w_px: i32,
+        half_h_px: i32,
+    ) -> CatchOutcome {
+        lock(&self.inner).tap(now_ms, dx_px, dy_px, half_w_px, half_h_px)
+    }
+
+    pub fn side(&self) -> i32 {
+        lock(&self.inner).side()
+    }
+
+    pub fn caught(&self) -> u32 {
+        lock(&self.inner).caught()
+    }
+
+    pub fn state(&self) -> CatchState {
+        lock(&self.inner).state()
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct CupsHandle {
+    inner: Mutex<CupsGame>,
+}
+
+#[uniffi::export]
+impl CupsHandle {
+    #[uniffi::constructor]
+    pub fn new(seed: i64) -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(CupsGame::new(seed as u64)) })
+    }
+
+    pub fn swaps(&self) -> Vec<CupSwap> {
+        lock(&self.inner).swaps().to_vec()
+    }
+
+    pub fn pet_cup(&self) -> u8 {
+        lock(&self.inner).pet_cup()
+    }
+
+    pub fn pick(&self, cup: u8) -> bool {
+        lock(&self.inner).pick(cup)
+    }
+
+    pub fn is_won(&self) -> bool {
+        lock(&self.inner).is_won()
+    }
+
+    pub fn state(&self) -> CupsState {
+        lock(&self.inner).state()
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct SimonHandle {
+    inner: Mutex<SimonGame>,
+}
+
+#[uniffi::export]
+impl SimonHandle {
+    #[uniffi::constructor]
+    pub fn new(seed: i64) -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(SimonGame::new(seed as u64)) })
+    }
+
+    pub fn sequence(&self) -> Vec<u8> {
+        lock(&self.inner).sequence().to_vec()
+    }
+
+    pub fn round_len(&self) -> u32 {
+        lock(&self.inner).round_len() as u32
+    }
+
+    pub fn position(&self) -> u32 {
+        lock(&self.inner).position() as u32
+    }
+
+    pub fn expected(&self) -> Option<u8> {
+        lock(&self.inner).expected()
+    }
+
+    pub fn input(&self, pad: u8) -> SimonOutcome {
+        lock(&self.inner).input(pad)
+    }
+
+    pub fn state(&self) -> SimonState {
+        lock(&self.inner).state()
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct HoldHandle {
+    inner: Mutex<HoldGame>,
+}
+
+#[uniffi::export]
+impl HoldHandle {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(HoldGame::new()) })
+    }
+
+    pub fn update(&self, now_ms: i64, holding: bool) -> HoldState {
+        lock(&self.inner).update(now_ms, holding)
+    }
+
+    pub fn state(&self) -> HoldState {
+        lock(&self.inner).state()
+    }
+
+    pub fn is_won(&self) -> bool {
+        lock(&self.inner).is_won()
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct AimHandle {
+    inner: Mutex<AimGame>,
+}
+
+#[uniffi::export]
+impl AimHandle {
+    #[uniffi::constructor]
+    pub fn new(seed: i64) -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(AimGame::new(seed as u64)) })
+    }
+
+    pub fn target(&self) -> AimTarget {
+        lock(&self.inner).target()
+    }
+
+    pub fn hits(&self) -> i32 {
+        lock(&self.inner).hits()
+    }
+
+    pub fn state(&self) -> AimState {
+        lock(&self.inner).state()
+    }
+
+    pub fn update(&self, now_ms: i64) -> AimState {
+        lock(&self.inner).update(now_ms)
+    }
+
+    pub fn tap(&self, x: i32, y: i32, now_ms: i64) -> AimOutcome {
+        lock(&self.inner).tap(x, y, now_ms)
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct BeatHandle {
+    inner: Mutex<BeatGame>,
+}
+
+#[uniffi::export]
+impl BeatHandle {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(BeatGame::new()) })
+    }
+
+    pub fn scale_at(&self, elapsed_ms: i64) -> f32 {
+        lock(&self.inner).scale_at(elapsed_ms)
+    }
+
+    pub fn hits(&self) -> i32 {
+        lock(&self.inner).hits()
+    }
+
+    pub fn state(&self) -> BeatState {
+        lock(&self.inner).state()
+    }
+
+    pub fn update(&self, now_ms: i64) -> BeatState {
+        lock(&self.inner).update(now_ms)
+    }
+
+    pub fn tap(&self, now_ms: i64) -> BeatOutcome {
+        lock(&self.inner).tap(now_ms)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct RgbColor {
+    pub r: u8,
+    pub g: u8,
+    pub b: u8,
+}
+
+#[uniffi::export]
+pub fn dominant_color_from_bytes(
+    pixels: Vec<u8>,
+    width: u32,
+    height: u32,
+    channels: u32,
+) -> Option<RgbColor> {
+    crate::wallpaper::try_dominant_color(&pixels, width, height, channels)
+        .map(|(r, g, b)| RgbColor { r, g, b })
+}
+
+#[uniffi::export]
+pub fn nearest_palette_index(r: u8, g: u8, b: u8) -> i32 {
+    crate::wallpaper::nearest_palette(r, g, b) as i32
+}
+
+#[uniffi::export]
+pub fn chirp_sweeps() -> Vec<SweepTone> {
+    crate::sounds::chirp_sweeps()
+}
+
+#[uniffi::export]
+pub fn purr_spec() -> PurrSpec {
+    crate::sounds::purr_spec()
+}
+
+#[uniffi::export]
+pub fn munch_noises() -> Vec<NoiseBurst> {
+    crate::sounds::munch_noises()
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -136,6 +460,108 @@ mod tests {
         let r = apply_decay(snapshot(), 1_000_000 + crate::tg::DECAY_MS);
         assert!(r.changed);
         assert_eq!(r.state.hunger, 9);
+    }
+
+    #[test]
+    fn tg_action_feed_applies_effects() {
+        let mut s = snapshot();
+        s.hunger = 0;
+        s.energy = 5;
+        let r = apply_tg_action(s, crate::tg_actions::TgAction::Feed, 2_000_000);
+        assert_eq!(r.hunger, 3);
+        assert_eq!(r.energy, 4);
+        assert_eq!(r.last_care, 2_000_000);
+    }
+
+    #[test]
+    fn moment_handle_zone_tap_wins() {
+        let h = MomentHandle::new();
+        assert_eq!(h.position_at(1050), 700);
+        assert_eq!(h.tap(1050), crate::games_moment::MomentOutcome::Win);
+    }
+
+    #[test]
+    fn mirror_handle_tracks_streak() {
+        let h = MirrorHandle::new(1);
+        assert_eq!(
+            h.pick(h.current_side()),
+            crate::games_mirror::MirrorOutcome::Streak { n: 1 }
+        );
+    }
+
+    #[test]
+    fn phrase_exports_behave() {
+        assert_eq!(pick_phrase("ru".into(), "no_such_category".into(), 1), None);
+        assert!(remind_phrase("ru".into(), 7).is_some());
+        assert_eq!(care_phrase("ru".into(), 10, true, 7), None);
+    }
+
+    #[test]
+    fn catch_handle_flips_and_times_out() {
+        let h = CatchHandle::new(1);
+        let a = h.side();
+        h.tick(0);
+        assert_eq!(h.side(), -a);
+        h.tick(379);
+        assert_eq!(h.side(), -a);
+        h.tick(380);
+        assert_eq!(h.side(), a);
+        assert_eq!(h.tick(12_000), crate::games_catch::CatchState::Lost);
+    }
+
+    #[test]
+    fn cups_handle_pick_wins() {
+        let h = CupsHandle::new(3);
+        let p = h.pet_cup();
+        assert!(p < 3);
+        assert!(h.pick(p));
+        assert!(h.is_won());
+    }
+
+    #[test]
+    fn simon_handle_round_progresses() {
+        let h = SimonHandle::new(5);
+        assert_eq!(h.round_len(), 1);
+        let e = h.expected().expect("pad");
+        assert_eq!(h.input(e), crate::games_simon::SimonOutcome::RoundWon);
+        assert_eq!(h.round_len(), 2);
+    }
+
+    #[test]
+    fn hold_handle_wins_at_2880() {
+        let h = HoldHandle::new();
+        assert!(!h.update(0, true).won);
+        assert!(h.update(2880, true).won);
+    }
+
+    #[test]
+    fn aim_handle_miss_then_hit() {
+        let h = AimHandle::new(2);
+        assert_eq!(h.tap(0, 0, 0), crate::games_aim::AimOutcome::Miss);
+        let t = h.target();
+        assert_eq!(h.tap(t.x, t.y, 0), crate::games_aim::AimOutcome::Hit);
+        assert_eq!(h.hits(), 1);
+    }
+
+    #[test]
+    fn beat_handle_peak_hit() {
+        let h = BeatHandle::new();
+        assert!((h.scale_at(600) - 1.4).abs() < 0.001);
+        assert_eq!(h.tap(600), crate::games_beat::BeatOutcome::Hit);
+        assert_eq!(h.hits(), 1);
+    }
+
+    #[test]
+    fn wallpaper_and_sounds_exports() {
+        let px = vec![255u8, 0, 0, 255, 0, 255, 0, 0];
+        assert_eq!(
+            dominant_color_from_bytes(px, 2, 1, 4),
+            Some(RgbColor { r: 255, g: 0, b: 0 })
+        );
+        assert_eq!(nearest_palette_index(217, 119, 87), 0);
+        assert_eq!(chirp_sweeps().len(), 2);
+        assert!(purr_spec().carrier_hz > 0.0);
+        assert_eq!(munch_noises().len(), 3);
     }
 
     #[test]
