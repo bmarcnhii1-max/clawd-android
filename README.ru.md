@@ -139,7 +139,7 @@ cp .env .env.local
 
 | Версия | Что внутри |
 | --- | --- |
-| [v1.4.3](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.4.3) | `app-release.apk` — подписанный минифицированный релиз (ключ Clawd Pet); `app-debug.apk` — debug-сборка |
+| [v1.5.0](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.5.0) | `app-release.apk` — подписанный минифицированный релиз (ключ Clawd Pet); `app-debug.apk` — debug-сборка |
 | [v1.4.2](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.4.2) | `clawd-1.4.2-release.apk` — подписанный релиз (ключ Clawd Pet); `app-debug.apk` — debug-сборка |
 | [v1.4.1](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.4.1) | `clawd-1.4.1-release.apk` — подписанный релиз (ключ Clawd Pet); `app-debug.apk` — debug-сборка |
 | [v1.4.0](https://github.com/bmarcnhii1-max/clawd-android/releases/tag/v1.4.0) | `clawd-1.4.0-release.apk` — подписанный релиз (ключ Clawd Pet); `app-debug.apk` — debug-сборка |

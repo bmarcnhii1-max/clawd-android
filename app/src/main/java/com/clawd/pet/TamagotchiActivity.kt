@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.graphics.Color
 import android.graphics.Typeface
@@ -1369,6 +1370,8 @@ private class PatternView(context: Context) : View(context) {
 
     private val densityF = resources.displayMetrics.density
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var cachedRes: Int = 0
+    private var cachedDrawable: Drawable? = null
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         color = 0xFFEDEDED.toInt()
@@ -1386,7 +1389,11 @@ private class PatternView(context: Context) : View(context) {
             return
         }
         if (iconRes == 0) return
-        val d = context.getDrawable(iconRes)?.mutate() ?: return
+        if (iconRes != cachedRes) {
+            cachedDrawable = context.getDrawable(iconRes)?.mutate()
+            cachedRes = iconRes
+        }
+        val d = cachedDrawable ?: return
         val size = (minOf(width, height) * 0.62f).toInt().coerceAtLeast(1)
         val left = (width - size) / 2
         val top = (height - size) / 2

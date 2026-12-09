@@ -79,7 +79,9 @@ pub fn react(event: ReactionEvent, state: &mut ReactionState, now: i64) -> Optio
     if state.sleeping && !wakes_sleeper(event) {
         return None;
     }
-    let slot = &mut state.last[event.index()];
+    let Some(slot) = state.last.get_mut(event.index()) else {
+        return None;
+    };
     if *slot != i64::MIN && now - *slot < COOLDOWN_MS {
         return None;
     }

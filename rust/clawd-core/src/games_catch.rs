@@ -129,7 +129,9 @@ impl CatchGame {
         if self.state != CatchState::Running {
             return;
         }
-        let start = self.start_ms.unwrap();
+        let Some(start) = self.start_ms else {
+            return;
+        };
         if now_ms - start >= DURATION_MS {
             self.state = CatchState::Lost;
             return;
