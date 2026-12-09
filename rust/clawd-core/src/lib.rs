@@ -1,6 +1,7 @@
 uniffi::setup_scaffolding!();
 
 pub mod anim;
+pub mod overlay_brain;
 pub mod ffi;
 mod rng;
 pub mod games_jump;

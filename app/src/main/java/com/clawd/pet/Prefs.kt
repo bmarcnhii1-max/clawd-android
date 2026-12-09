@@ -85,11 +85,11 @@ class Prefs(context: Context) {
 
     var size: Int
         get() = sp.getInt("size", 1)
-        set(value) = sp.edit().putInt("size", Math.floorMod(value, Sprite.sizes())).apply()
+        set(value) = sp.edit().putInt("size", Math.floorMod(value, RustCore.spriteSizes())).apply()
 
     var color: Int
         get() = sp.getInt("color", 0)
-        set(value) = sp.edit().putInt("color", Math.floorMod(value, Sprite.count())).apply()
+        set(value) = sp.edit().putInt("color", Math.floorMod(value, RustCore.spriteCount())).apply()
 
     var sleepSeconds: Int
         get() = sp.getInt("sleep_seconds", 180)

@@ -15,6 +15,9 @@ use crate::games_simon::{SimonGame, SimonOutcome, SimonState};
 use crate::sounds::{NoiseBurst, PurrSpec, SweepTone};
 use crate::tg_actions::TgAction;
 use crate::anim::{Animator, Clip, FrameCommand};
+use crate::overlay_brain::{
+    BrainCommand, BrainConfig, BrainSnapshot, BrainState, Metrics, OverlayBrain,
+};
 use crate::preview::{PreviewFrame, PreviewHandle as CorePreview, PreviewMode};
 use crate::reactions::{ReactionEvent, ReactionState};
 use crate::sprite_body::{ArmsKind, BodyParams, EyesKind, LegsKind};
@@ -589,6 +592,209 @@ impl PreviewHandle {
         lock(&self.inner).frame(running, visible, color_index, dt_ms)
     }
 }
+#[uniffi::export]
+pub fn sprite_count() -> i32 {
+    crate::sprite_data::count() as i32
+}
+
+#[uniffi::export]
+pub fn sprite_sizes() -> i32 {
+    crate::sprite_data::sizes() as i32
+}
+
+#[uniffi::export]
+pub fn sprite_name(index: i32) -> String {
+    crate::sprite_data::name(index).to_string()
+}
+
+#[uniffi::export]
+pub fn sprite_body_color(index: i32) -> i32 {
+    crate::sprite_data::body_color(index) as i32
+}
+
+#[uniffi::export]
+pub fn sprite_eye_color(index: i32) -> i32 {
+    crate::sprite_data::eye_color(index) as i32
+}
+
+#[uniffi::export]
+pub fn sprite_unit_dp(size_index: i32) -> i32 {
+    crate::sprite_data::unit_dp(size_index)
+}
+
+#[uniffi::export]
+pub fn sprite_grid_w() -> i32 {
+    crate::sprite_data::GRID_W
+}
+
+#[uniffi::export]
+pub fn sprite_grid_h() -> i32 {
+    crate::sprite_data::GRID_H
+}
+
+#[uniffi::export]
+pub fn sprite_particle_rows(kind: String) -> Vec<String> {
+    match crate::sprite_data::particle_rows(&kind) {
+        Some(rows) => rows.iter().map(|r| r.to_string()).collect(),
+        None => Vec::new(),
+    }
+}
+
+#[uniffi::export]
+pub fn sprite_particle_scale(kind: String, unit: f32) -> i32 {
+    crate::sprite_data::particle_scale(&kind, unit)
+}
+
+/// Цвет частицы по кодпоинту символа; -1, если символа в паттерне нет.
+#[uniffi::export]
+pub fn sprite_particle_color(kind: String, code: i32) -> i32 {
+    let ch = char::from_u32(code as u32).unwrap_or('\0');
+    crate::sprite_data::particle_color(&kind, ch).map(|c| c as i32).unwrap_or(-1)
+}
+
+/// Ячейки паттерна частицы в клетках сетки (1x1) — для карточек «Пар» и эффектов.
+#[uniffi::export]
+pub fn pattern_cells(kind: String) -> Vec<BodyCell> {
+    let mut out = Vec::new();
+    if let Some(rows) = crate::sprite_data::particle_rows(&kind) {
+        for (r, row) in rows.iter().enumerate() {
+            for (c, ch) in row.chars().enumerate() {
+                if let Some(color) = crate::sprite_data::particle_color(&kind, ch) {
+                    out.push(BodyCell {
+                        x0: c as i32,
+                        y0: r as i32,
+                        x1: c as i32 + 1,
+                        y1: r as i32 + 1,
+                        color,
+                    });
+                }
+            }
+        }
+    }
+    out
+}
+#[derive(uniffi::Object)]
+pub struct BrainHandle {
+    inner: Mutex<OverlayBrain>,
+}
+
+#[uniffi::export]
+impl BrainHandle {
+    #[uniffi::constructor]
+    pub fn new(seed: i64) -> Arc<Self> {
+        Arc::new(Self { inner: Mutex::new(OverlayBrain::new(seed as u64)) })
+    }
+
+    pub fn reset(
+        &self,
+        now_ms: i64,
+        condense: bool,
+        saved_x: Option<f32>,
+        saved_y: Option<f32>,
+        m: Metrics,
+    ) {
+        let saved = match (saved_x, saved_y) {
+            (Some(x), Some(y)) => Some((x, y)),
+            _ => None,
+        };
+        lock(&self.inner).reset(now_ms, condense, saved, &m);
+    }
+
+    pub fn hide(&self) {
+        lock(&self.inner).hide();
+    }
+
+    pub fn apply_config(&self, m: Metrics) {
+        lock(&self.inner).apply_config(&m);
+    }
+
+    pub fn clamp_bounds(&self, m: Metrics) {
+        lock(&self.inner).clamp_bounds(&m);
+    }
+
+    pub fn reset_position(&self, now_ms: i64, m: Metrics) -> Vec<BrainCommand> {
+        lock(&self.inner).reset_position(now_ms, &m)
+    }
+
+    pub fn step(&self, now_ms: i64, dt_s: f32, m: Metrics, cfg: BrainConfig) -> Vec<BrainCommand> {
+        lock(&self.inner).step(now_ms, dt_s, &m, &cfg)
+    }
+
+    pub fn on_down(
+        &self,
+        now_ms: i64,
+        raw_x: f32,
+        raw_y: f32,
+        m: Metrics,
+        cfg: BrainConfig,
+    ) -> Vec<BrainCommand> {
+        lock(&self.inner).on_down(now_ms, raw_x, raw_y, &m, &cfg)
+    }
+
+    pub fn on_move(
+        &self,
+        now_ms: i64,
+        raw_x: f32,
+        raw_y: f32,
+        m: Metrics,
+        cfg: BrainConfig,
+    ) -> Vec<BrainCommand> {
+        lock(&self.inner).on_move(now_ms, raw_x, raw_y, &m, &cfg)
+    }
+
+    pub fn on_up(
+        &self,
+        now_ms: i64,
+        cancelled: bool,
+        m: Metrics,
+        cfg: BrainConfig,
+    ) -> Vec<BrainCommand> {
+        lock(&self.inner).on_up(now_ms, cancelled, &m, &cfg)
+    }
+
+    pub fn on_pet_hold(
+        &self,
+        now_ms: i64,
+        m: Metrics,
+        cfg: BrainConfig,
+    ) -> Vec<BrainCommand> {
+        lock(&self.inner).on_pet_hold(now_ms, &m, &cfg)
+    }
+
+    pub fn greeting(
+        &self,
+        now_ms: i64,
+        m: Metrics,
+        cfg: BrainConfig,
+    ) -> Vec<BrainCommand> {
+        lock(&self.inner).greeting(now_ms, &m, &cfg)
+    }
+
+    pub fn react_clip(
+        &self,
+        clip: Clip,
+        event: ReactionEvent,
+        now_ms: i64,
+        m: Metrics,
+        cfg: BrainConfig,
+    ) -> Vec<BrainCommand> {
+        lock(&self.inner).react_clip(clip, event, now_ms, &m, &cfg)
+    }
+
+    pub fn set_dance(
+        &self,
+        active: bool,
+        now_ms: i64,
+        m: Metrics,
+        cfg: BrainConfig,
+    ) -> Vec<BrainCommand> {
+        lock(&self.inner).set_dance(active, now_ms, &m, &cfg)
+    }
+
+    pub fn snapshot(&self, now_ms: i64, m: Metrics) -> BrainSnapshot {
+        lock(&self.inner).snapshot(now_ms, &m)
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -761,6 +967,79 @@ mod tests {
             palette_index: 0,
         });
         assert!(cells.iter().any(|c| c.x0 == 3 && c.y0 == 3 && c.x1 == 15 && c.y1 == 10));
+    }
+
+    #[test]
+    fn sprite_exports_match_data() {
+        assert_eq!(sprite_count(), 9);
+        assert_eq!(sprite_sizes(), 4);
+        assert_eq!(sprite_name(0), "Claude");
+        assert_eq!(sprite_unit_dp(-1), 9);
+        assert_eq!(sprite_body_color(0), 0xFFD97757u32 as i32);
+        assert_eq!(sprite_grid_w(), 18);
+        assert_eq!(sprite_grid_h(), 13);
+        assert!(sprite_particle_rows("star".into()).len() >= 5);
+        assert_eq!(
+            sprite_particle_color("heart".into(), 'X' as i32),
+            crate::sprite_data::HEART_COLOR as i32
+        );
+        assert_eq!(sprite_particle_color("heart".into(), '.' as i32), -1);
+    }
+
+    #[test]
+    fn pattern_cells_expand_rows() {
+        let cells = pattern_cells("heart".into());
+        assert!(!cells.is_empty());
+        assert!(cells.iter().all(|c| c.x1 == c.x0 + 1 && c.y1 == c.y0 + 1));
+        assert!(cells.iter().all(|c| c.color == crate::sprite_data::HEART_COLOR));
+    }
+
+    fn test_metrics() -> Metrics {
+        Metrics {
+            unit: 10.0,
+            margin: 30.0,
+            body_w: 180.0,
+            body_h: 130.0,
+            bubble_h: 60.0,
+            view_w: 240.0,
+            view_h: 250.0,
+            disp_w: 1080,
+            disp_h: 2400,
+            nav_bar_h: 100,
+            density: 3.0,
+        }
+    }
+
+    fn test_cfg() -> BrainConfig {
+        BrainConfig {
+            wander: true,
+            gravity: true,
+            dance_pref: true,
+            phrases: true,
+            screen_active: true,
+            sleep_seconds: 180,
+        }
+    }
+
+    #[test]
+    fn brain_handle_reset_snapshot_idle() {
+        let h = BrainHandle::new(1);
+        let m = test_metrics();
+        h.reset(0, false, None, None, m);
+        let s = h.snapshot(0, m);
+        assert_eq!(s.state, BrainState::Idle);
+        assert!(s.x >= 0.0);
+    }
+
+    #[test]
+    fn brain_handle_greeting_says_hello() {
+        let h = BrainHandle::new(1);
+        let m = test_metrics();
+        h.reset(0, false, None, None, m);
+        let cmds = h.greeting(0, m, test_cfg());
+        assert!(cmds
+            .iter()
+            .any(|c| matches!(c, BrainCommand::Say { category, .. } if category == "hello")));
     }
 
     #[test]

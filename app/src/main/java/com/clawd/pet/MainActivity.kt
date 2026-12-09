@@ -269,10 +269,10 @@ class MainActivity : Activity() {
     /** Инлайн-список окрасов вместо спиннера: точка + название + выбор. */
     private fun renderColorList() {
         val names = I18n.list(lang, "colors")
-        val selected = Math.floorMod(prefs.color, Sprite.count())
+        val selected = Math.floorMod(prefs.color, RustCore.spriteCount())
         colorList.removeAllViews()
         val d = resources.displayMetrics.density
-        for (i in 0 until Sprite.count()) {
+        for (i in 0 until RustCore.spriteCount()) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -284,12 +284,12 @@ class MainActivity : Activity() {
             val dot = View(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(Sprite.bodyColor(i))
+                    setColor(RustCore.spriteBodyColor(i))
                 }
                 layoutParams = LinearLayout.LayoutParams((18 * d).toInt(), (18 * d).toInt())
             }
             val label = TextView(this).apply {
-                text = names.getOrElse(i) { Sprite.name(i) }
+                text = names.getOrElse(i) { RustCore.spriteName(i) }
                 textSize = 13f
                 setTextColor(resources.getColor(R.color.text, theme))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
@@ -554,10 +554,10 @@ class MainActivity : Activity() {
 
     /** Иконка лаунчера — питомец в выбранном окрасе. */
     private fun applyPetIcon(index: Int) {
-        val want = Math.floorMod(index, Sprite.count())
+        val want = Math.floorMod(index, RustCore.spriteCount())
         if (lastIconColor == want) return
         lastIconColor = want
-        for (i in 0 until Sprite.count()) {
+        for (i in 0 until RustCore.spriteCount()) {
             val name = ComponentName(this, "com.clawd.pet.LauncherIcon$i")
             val state = if (i == want) {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED

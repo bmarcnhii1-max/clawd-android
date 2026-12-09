@@ -900,6 +900,62 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // For large crates we prevent `MethodTooLargeException` (see #2340)
 // N.B. the name of the extension is very misleading, since it is 
 // rather `InterfaceTooLargeException`, caused by too many methods 
@@ -935,6 +991,8 @@ fun uniffi_clawd_core_checksum_func_munch_noises(
 ): Short
 fun uniffi_clawd_core_checksum_func_nearest_palette_index(
 ): Short
+fun uniffi_clawd_core_checksum_func_pattern_cells(
+): Short
 fun uniffi_clawd_core_checksum_func_pick_phrase(
 ): Short
 fun uniffi_clawd_core_checksum_func_purr_spec(
@@ -942,6 +1000,28 @@ fun uniffi_clawd_core_checksum_func_purr_spec(
 fun uniffi_clawd_core_checksum_func_remind_phrase(
 ): Short
 fun uniffi_clawd_core_checksum_func_sleep_pile_cells(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_body_color(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_count(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_eye_color(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_grid_h(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_grid_w(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_name(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_particle_color(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_particle_rows(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_particle_scale(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_sizes(
+): Short
+fun uniffi_clawd_core_checksum_func_sprite_unit_dp(
 ): Short
 fun uniffi_clawd_core_checksum_method_aimhandle_hits(
 ): Short
@@ -972,6 +1052,34 @@ fun uniffi_clawd_core_checksum_method_beathandle_state(
 fun uniffi_clawd_core_checksum_method_beathandle_tap(
 ): Short
 fun uniffi_clawd_core_checksum_method_beathandle_update(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_apply_config(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_clamp_bounds(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_greeting(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_hide(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_on_down(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_on_move(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_on_pet_hold(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_on_up(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_react_clip(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_reset(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_reset_position(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_set_dance(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_snapshot(
+): Short
+fun uniffi_clawd_core_checksum_method_brainhandle_step(
 ): Short
 fun uniffi_clawd_core_checksum_method_catchhandle_caught(
 ): Short
@@ -1054,6 +1162,8 @@ fun uniffi_clawd_core_checksum_constructor_aimhandle_new(
 fun uniffi_clawd_core_checksum_constructor_animatorhandle_new(
 ): Short
 fun uniffi_clawd_core_checksum_constructor_beathandle_new(
+): Short
+fun uniffi_clawd_core_checksum_constructor_brainhandle_new(
 ): Short
 fun uniffi_clawd_core_checksum_constructor_catchhandle_new(
 ): Short
@@ -1171,6 +1281,40 @@ fun uniffi_clawd_core_fn_method_beathandle_state(`ptr`: Pointer,uniffi_out_err: 
 fun uniffi_clawd_core_fn_method_beathandle_tap(`ptr`: Pointer,`nowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_method_beathandle_update(`ptr`: Pointer,`nowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_clone_brainhandle(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+): Pointer
+fun uniffi_clawd_core_fn_free_brainhandle(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+fun uniffi_clawd_core_fn_constructor_brainhandle_new(`seed`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Pointer
+fun uniffi_clawd_core_fn_method_brainhandle_apply_config(`ptr`: Pointer,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+fun uniffi_clawd_core_fn_method_brainhandle_clamp_bounds(`ptr`: Pointer,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+fun uniffi_clawd_core_fn_method_brainhandle_greeting(`ptr`: Pointer,`nowMs`: Long,`m`: RustBuffer.ByValue,`cfg`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_hide(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+fun uniffi_clawd_core_fn_method_brainhandle_on_down(`ptr`: Pointer,`nowMs`: Long,`rawX`: Float,`rawY`: Float,`m`: RustBuffer.ByValue,`cfg`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_on_move(`ptr`: Pointer,`nowMs`: Long,`rawX`: Float,`rawY`: Float,`m`: RustBuffer.ByValue,`cfg`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_on_pet_hold(`ptr`: Pointer,`nowMs`: Long,`m`: RustBuffer.ByValue,`cfg`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_on_up(`ptr`: Pointer,`nowMs`: Long,`cancelled`: Byte,`m`: RustBuffer.ByValue,`cfg`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_react_clip(`ptr`: Pointer,`clip`: RustBuffer.ByValue,`event`: RustBuffer.ByValue,`nowMs`: Long,`m`: RustBuffer.ByValue,`cfg`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_reset(`ptr`: Pointer,`nowMs`: Long,`condense`: Byte,`savedX`: RustBuffer.ByValue,`savedY`: RustBuffer.ByValue,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+fun uniffi_clawd_core_fn_method_brainhandle_reset_position(`ptr`: Pointer,`nowMs`: Long,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_set_dance(`ptr`: Pointer,`active`: Byte,`nowMs`: Long,`m`: RustBuffer.ByValue,`cfg`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_snapshot(`ptr`: Pointer,`nowMs`: Long,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_method_brainhandle_step(`ptr`: Pointer,`nowMs`: Long,`dtS`: Float,`m`: RustBuffer.ByValue,`cfg`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_clone_catchhandle(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
 ): Pointer
@@ -1328,6 +1472,8 @@ fun uniffi_clawd_core_fn_func_munch_noises(uniffi_out_err: UniffiRustCallStatus,
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_nearest_palette_index(`r`: Byte,`g`: Byte,`b`: Byte,uniffi_out_err: UniffiRustCallStatus, 
 ): Int
+fun uniffi_clawd_core_fn_func_pattern_cells(`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_pick_phrase(`lang`: RustBuffer.ByValue,`category`: RustBuffer.ByValue,`seed`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_purr_spec(uniffi_out_err: UniffiRustCallStatus, 
@@ -1336,6 +1482,28 @@ fun uniffi_clawd_core_fn_func_remind_phrase(`lang`: RustBuffer.ByValue,`seed`: L
 ): RustBuffer.ByValue
 fun uniffi_clawd_core_fn_func_sleep_pile_cells(`paletteIndex`: Int,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_func_sprite_body_color(`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_sprite_count(uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_sprite_eye_color(`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_sprite_grid_h(uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_sprite_grid_w(uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_sprite_name(`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_func_sprite_particle_color(`kind`: RustBuffer.ByValue,`code`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_sprite_particle_rows(`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_clawd_core_fn_func_sprite_particle_scale(`kind`: RustBuffer.ByValue,`unit`: Float,uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_sprite_sizes(uniffi_out_err: UniffiRustCallStatus, 
+): Int
+fun uniffi_clawd_core_fn_func_sprite_unit_dp(`sizeIndex`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): Int
 fun ffi_clawd_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun ffi_clawd_core_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1492,6 +1660,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_clawd_core_checksum_func_nearest_palette_index() != 49555.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_clawd_core_checksum_func_pattern_cells() != 4080.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_clawd_core_checksum_func_pick_phrase() != 49113.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1502,6 +1673,39 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_func_sleep_pile_cells() != 51003.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_body_color() != 29400.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_count() != 43287.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_eye_color() != 5435.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_grid_h() != 44758.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_grid_w() != 409.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_name() != 22339.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_particle_color() != 64306.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_particle_rows() != 29077.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_particle_scale() != 9119.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_sizes() != 62909.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_func_sprite_unit_dp() != 13143.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_method_aimhandle_hits() != 12482.toShort()) {
@@ -1547,6 +1751,48 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_method_beathandle_update() != 23985.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_apply_config() != 38439.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_clamp_bounds() != 19847.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_greeting() != 50907.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_hide() != 51789.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_on_down() != 53114.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_on_move() != 47707.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_on_pet_hold() != 49240.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_on_up() != 40304.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_react_clip() != 11198.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_reset() != 18384.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_reset_position() != 56348.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_set_dance() != 26883.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_snapshot() != 23340.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_method_brainhandle_step() != 49555.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_method_catchhandle_caught() != 38958.toShort()) {
@@ -1670,6 +1916,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_constructor_beathandle_new() != 64491.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_clawd_core_checksum_constructor_brainhandle_new() != 22086.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_clawd_core_checksum_constructor_catchhandle_new() != 62544.toShort()) {
@@ -2969,6 +3218,427 @@ public object FfiConverterTypeBeatHandle: FfiConverter<BeatHandle, Pointer> {
     override fun allocationSize(value: BeatHandle) = 8UL
 
     override fun write(value: BeatHandle, buf: ByteBuffer) {
+        // The Rust code always expects pointers written as 8 bytes,
+        // and will fail to compile if they don't fit.
+        buf.putLong(Pointer.nativeValue(lower(value)))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a Pointer/Arc<T>
+// to the live Rust struct on the other side of the FFI.
+//
+// Each instance implements core operations for working with the Rust `Arc<T>` and the
+// Kotlin Pointer to work with the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque pointer to the underlying Rust struct.
+//     Method calls need to read this pointer from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its pointer should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the pointer, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the pointer, but is interrupted
+//      before it can pass the pointer over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read pointer value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+public interface BrainHandleInterface {
+    
+    fun `applyConfig`(`m`: Metrics)
+    
+    fun `clampBounds`(`m`: Metrics)
+    
+    fun `greeting`(`nowMs`: kotlin.Long, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand>
+    
+    fun `hide`()
+    
+    fun `onDown`(`nowMs`: kotlin.Long, `rawX`: kotlin.Float, `rawY`: kotlin.Float, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand>
+    
+    fun `onMove`(`nowMs`: kotlin.Long, `rawX`: kotlin.Float, `rawY`: kotlin.Float, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand>
+    
+    fun `onPetHold`(`nowMs`: kotlin.Long, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand>
+    
+    fun `onUp`(`nowMs`: kotlin.Long, `cancelled`: kotlin.Boolean, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand>
+    
+    fun `reactClip`(`clip`: Clip, `event`: ReactionEvent, `nowMs`: kotlin.Long, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand>
+    
+    fun `reset`(`nowMs`: kotlin.Long, `condense`: kotlin.Boolean, `savedX`: kotlin.Float?, `savedY`: kotlin.Float?, `m`: Metrics)
+    
+    fun `resetPosition`(`nowMs`: kotlin.Long, `m`: Metrics): List<BrainCommand>
+    
+    fun `setDance`(`active`: kotlin.Boolean, `nowMs`: kotlin.Long, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand>
+    
+    fun `snapshot`(`nowMs`: kotlin.Long, `m`: Metrics): BrainSnapshot
+    
+    fun `step`(`nowMs`: kotlin.Long, `dtS`: kotlin.Float, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand>
+    
+    companion object
+}
+
+open class BrainHandle: Disposable, AutoCloseable, BrainHandleInterface
+{
+
+    constructor(pointer: Pointer) {
+        this.pointer = pointer
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
+    }
+
+    /**
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noPointer: NoPointer) {
+        this.pointer = null
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
+    }
+    constructor(`seed`: kotlin.Long) :
+        this(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_constructor_brainhandle_new(
+        FfiConverterLong.lower(`seed`),_status)
+}
+    )
+
+    protected val pointer: Pointer?
+    protected val cleanable: UniffiCleaner.Cleanable
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithPointer(block: (ptr: Pointer) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the pointer being freed concurrently.
+        try {
+            return block(this.uniffiClonePointer())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val pointer: Pointer?) : Runnable {
+        override fun run() {
+            pointer?.let { ptr ->
+                uniffiRustCall { status ->
+                    UniffiLib.INSTANCE.uniffi_clawd_core_fn_free_brainhandle(ptr, status)
+                }
+            }
+        }
+    }
+
+    fun uniffiClonePointer(): Pointer {
+        return uniffiRustCall() { status ->
+            UniffiLib.INSTANCE.uniffi_clawd_core_fn_clone_brainhandle(pointer!!, status)
+        }
+    }
+
+    override fun `applyConfig`(`m`: Metrics)
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_apply_config(
+        it, FfiConverterTypeMetrics.lower(`m`),_status)
+}
+    }
+    
+    
+
+    override fun `clampBounds`(`m`: Metrics)
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_clamp_bounds(
+        it, FfiConverterTypeMetrics.lower(`m`),_status)
+}
+    }
+    
+    
+
+    override fun `greeting`(`nowMs`: kotlin.Long, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_greeting(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterTypeMetrics.lower(`m`),FfiConverterTypeBrainConfig.lower(`cfg`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `hide`()
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_hide(
+        it, _status)
+}
+    }
+    
+    
+
+    override fun `onDown`(`nowMs`: kotlin.Long, `rawX`: kotlin.Float, `rawY`: kotlin.Float, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_on_down(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterFloat.lower(`rawX`),FfiConverterFloat.lower(`rawY`),FfiConverterTypeMetrics.lower(`m`),FfiConverterTypeBrainConfig.lower(`cfg`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `onMove`(`nowMs`: kotlin.Long, `rawX`: kotlin.Float, `rawY`: kotlin.Float, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_on_move(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterFloat.lower(`rawX`),FfiConverterFloat.lower(`rawY`),FfiConverterTypeMetrics.lower(`m`),FfiConverterTypeBrainConfig.lower(`cfg`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `onPetHold`(`nowMs`: kotlin.Long, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_on_pet_hold(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterTypeMetrics.lower(`m`),FfiConverterTypeBrainConfig.lower(`cfg`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `onUp`(`nowMs`: kotlin.Long, `cancelled`: kotlin.Boolean, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_on_up(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterBoolean.lower(`cancelled`),FfiConverterTypeMetrics.lower(`m`),FfiConverterTypeBrainConfig.lower(`cfg`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `reactClip`(`clip`: Clip, `event`: ReactionEvent, `nowMs`: kotlin.Long, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_react_clip(
+        it, FfiConverterTypeClip.lower(`clip`),FfiConverterTypeReactionEvent.lower(`event`),FfiConverterLong.lower(`nowMs`),FfiConverterTypeMetrics.lower(`m`),FfiConverterTypeBrainConfig.lower(`cfg`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `reset`(`nowMs`: kotlin.Long, `condense`: kotlin.Boolean, `savedX`: kotlin.Float?, `savedY`: kotlin.Float?, `m`: Metrics)
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_reset(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterBoolean.lower(`condense`),FfiConverterOptionalFloat.lower(`savedX`),FfiConverterOptionalFloat.lower(`savedY`),FfiConverterTypeMetrics.lower(`m`),_status)
+}
+    }
+    
+    
+
+    override fun `resetPosition`(`nowMs`: kotlin.Long, `m`: Metrics): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_reset_position(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterTypeMetrics.lower(`m`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `setDance`(`active`: kotlin.Boolean, `nowMs`: kotlin.Long, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_set_dance(
+        it, FfiConverterBoolean.lower(`active`),FfiConverterLong.lower(`nowMs`),FfiConverterTypeMetrics.lower(`m`),FfiConverterTypeBrainConfig.lower(`cfg`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `snapshot`(`nowMs`: kotlin.Long, `m`: Metrics): BrainSnapshot {
+            return FfiConverterTypeBrainSnapshot.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_snapshot(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterTypeMetrics.lower(`m`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `step`(`nowMs`: kotlin.Long, `dtS`: kotlin.Float, `m`: Metrics, `cfg`: BrainConfig): List<BrainCommand> {
+            return FfiConverterSequenceTypeBrainCommand.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_method_brainhandle_step(
+        it, FfiConverterLong.lower(`nowMs`),FfiConverterFloat.lower(`dtS`),FfiConverterTypeMetrics.lower(`m`),FfiConverterTypeBrainConfig.lower(`cfg`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+
+    
+    
+    companion object
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBrainHandle: FfiConverter<BrainHandle, Pointer> {
+
+    override fun lower(value: BrainHandle): Pointer {
+        return value.uniffiClonePointer()
+    }
+
+    override fun lift(value: Pointer): BrainHandle {
+        return BrainHandle(value)
+    }
+
+    override fun read(buf: ByteBuffer): BrainHandle {
+        // The Rust code always writes pointers as 8 bytes, and will
+        // fail to compile if they don't fit.
+        return lift(Pointer(buf.getLong()))
+    }
+
+    override fun allocationSize(value: BrainHandle) = 8UL
+
+    override fun write(value: BrainHandle, buf: ByteBuffer) {
         // The Rust code always expects pointers written as 8 bytes,
         // and will fail to compile if they don't fit.
         buf.putLong(Pointer.nativeValue(lower(value)))
@@ -5934,6 +6604,138 @@ public object FfiConverterTypeBodyParams: FfiConverterRustBuffer<BodyParams> {
 
 
 
+data class BrainConfig (
+    var `wander`: kotlin.Boolean, 
+    var `gravity`: kotlin.Boolean, 
+    var `dancePref`: kotlin.Boolean, 
+    var `phrases`: kotlin.Boolean, 
+    var `screenActive`: kotlin.Boolean, 
+    var `sleepSeconds`: kotlin.Int
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBrainConfig: FfiConverterRustBuffer<BrainConfig> {
+    override fun read(buf: ByteBuffer): BrainConfig {
+        return BrainConfig(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BrainConfig) = (
+            FfiConverterBoolean.allocationSize(value.`wander`) +
+            FfiConverterBoolean.allocationSize(value.`gravity`) +
+            FfiConverterBoolean.allocationSize(value.`dancePref`) +
+            FfiConverterBoolean.allocationSize(value.`phrases`) +
+            FfiConverterBoolean.allocationSize(value.`screenActive`) +
+            FfiConverterInt.allocationSize(value.`sleepSeconds`)
+    )
+
+    override fun write(value: BrainConfig, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`wander`, buf)
+            FfiConverterBoolean.write(value.`gravity`, buf)
+            FfiConverterBoolean.write(value.`dancePref`, buf)
+            FfiConverterBoolean.write(value.`phrases`, buf)
+            FfiConverterBoolean.write(value.`screenActive`, buf)
+            FfiConverterInt.write(value.`sleepSeconds`, buf)
+    }
+}
+
+
+
+data class BrainSnapshot (
+    var `x`: kotlin.Float, 
+    var `y`: kotlin.Float, 
+    var `state`: BrainState, 
+    var `pose`: BodyParams, 
+    var `particles`: List<ParticleView>, 
+    var `hitW`: kotlin.Float, 
+    var `hitH`: kotlin.Float, 
+    var `hitOx`: kotlin.Float, 
+    var `hitOy`: kotlin.Float, 
+    var `rise`: kotlin.Float, 
+    var `hopActive`: kotlin.Boolean, 
+    var `dancing`: kotlin.Boolean, 
+    var `dissolve`: kotlin.Float, 
+    var `dissolveTarget`: kotlin.Float, 
+    var `tilt`: kotlin.Float
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBrainSnapshot: FfiConverterRustBuffer<BrainSnapshot> {
+    override fun read(buf: ByteBuffer): BrainSnapshot {
+        return BrainSnapshot(
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterTypeBrainState.read(buf),
+            FfiConverterTypeBodyParams.read(buf),
+            FfiConverterSequenceTypeParticleView.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BrainSnapshot) = (
+            FfiConverterFloat.allocationSize(value.`x`) +
+            FfiConverterFloat.allocationSize(value.`y`) +
+            FfiConverterTypeBrainState.allocationSize(value.`state`) +
+            FfiConverterTypeBodyParams.allocationSize(value.`pose`) +
+            FfiConverterSequenceTypeParticleView.allocationSize(value.`particles`) +
+            FfiConverterFloat.allocationSize(value.`hitW`) +
+            FfiConverterFloat.allocationSize(value.`hitH`) +
+            FfiConverterFloat.allocationSize(value.`hitOx`) +
+            FfiConverterFloat.allocationSize(value.`hitOy`) +
+            FfiConverterFloat.allocationSize(value.`rise`) +
+            FfiConverterBoolean.allocationSize(value.`hopActive`) +
+            FfiConverterBoolean.allocationSize(value.`dancing`) +
+            FfiConverterFloat.allocationSize(value.`dissolve`) +
+            FfiConverterFloat.allocationSize(value.`dissolveTarget`) +
+            FfiConverterFloat.allocationSize(value.`tilt`)
+    )
+
+    override fun write(value: BrainSnapshot, buf: ByteBuffer) {
+            FfiConverterFloat.write(value.`x`, buf)
+            FfiConverterFloat.write(value.`y`, buf)
+            FfiConverterTypeBrainState.write(value.`state`, buf)
+            FfiConverterTypeBodyParams.write(value.`pose`, buf)
+            FfiConverterSequenceTypeParticleView.write(value.`particles`, buf)
+            FfiConverterFloat.write(value.`hitW`, buf)
+            FfiConverterFloat.write(value.`hitH`, buf)
+            FfiConverterFloat.write(value.`hitOx`, buf)
+            FfiConverterFloat.write(value.`hitOy`, buf)
+            FfiConverterFloat.write(value.`rise`, buf)
+            FfiConverterBoolean.write(value.`hopActive`, buf)
+            FfiConverterBoolean.write(value.`dancing`, buf)
+            FfiConverterFloat.write(value.`dissolve`, buf)
+            FfiConverterFloat.write(value.`dissolveTarget`, buf)
+            FfiConverterFloat.write(value.`tilt`, buf)
+    }
+}
+
+
+
 data class Card (
     var `kind`: kotlin.UByte, 
     var `open`: kotlin.Boolean, 
@@ -6168,6 +6970,74 @@ public object FfiConverterTypeJumpFrame: FfiConverterRustBuffer<JumpFrame> {
 
 
 
+data class Metrics (
+    var `unit`: kotlin.Float, 
+    var `margin`: kotlin.Float, 
+    var `bodyW`: kotlin.Float, 
+    var `bodyH`: kotlin.Float, 
+    var `bubbleH`: kotlin.Float, 
+    var `viewW`: kotlin.Float, 
+    var `viewH`: kotlin.Float, 
+    var `dispW`: kotlin.Int, 
+    var `dispH`: kotlin.Int, 
+    var `navBarH`: kotlin.Int, 
+    var `density`: kotlin.Float
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMetrics: FfiConverterRustBuffer<Metrics> {
+    override fun read(buf: ByteBuffer): Metrics {
+        return Metrics(
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterFloat.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Metrics) = (
+            FfiConverterFloat.allocationSize(value.`unit`) +
+            FfiConverterFloat.allocationSize(value.`margin`) +
+            FfiConverterFloat.allocationSize(value.`bodyW`) +
+            FfiConverterFloat.allocationSize(value.`bodyH`) +
+            FfiConverterFloat.allocationSize(value.`bubbleH`) +
+            FfiConverterFloat.allocationSize(value.`viewW`) +
+            FfiConverterFloat.allocationSize(value.`viewH`) +
+            FfiConverterInt.allocationSize(value.`dispW`) +
+            FfiConverterInt.allocationSize(value.`dispH`) +
+            FfiConverterInt.allocationSize(value.`navBarH`) +
+            FfiConverterFloat.allocationSize(value.`density`)
+    )
+
+    override fun write(value: Metrics, buf: ByteBuffer) {
+            FfiConverterFloat.write(value.`unit`, buf)
+            FfiConverterFloat.write(value.`margin`, buf)
+            FfiConverterFloat.write(value.`bodyW`, buf)
+            FfiConverterFloat.write(value.`bodyH`, buf)
+            FfiConverterFloat.write(value.`bubbleH`, buf)
+            FfiConverterFloat.write(value.`viewW`, buf)
+            FfiConverterFloat.write(value.`viewH`, buf)
+            FfiConverterInt.write(value.`dispW`, buf)
+            FfiConverterInt.write(value.`dispH`, buf)
+            FfiConverterInt.write(value.`navBarH`, buf)
+            FfiConverterFloat.write(value.`density`, buf)
+    }
+}
+
+
+
 /**
  * Один шумовой хруст: равномерный шум `[-1, 1)` (`rnd.nextFloat() * 2 - 1`,
  * `PetSounds.kt:111`) с линейным затуханием усиления от `gain` к
@@ -6244,6 +7114,54 @@ public object FfiConverterTypeObstacleView: FfiConverterRustBuffer<ObstacleView>
     override fun write(value: ObstacleView, buf: ByteBuffer) {
             FfiConverterInt.write(value.`x`, buf)
             FfiConverterInt.write(value.`width`, buf)
+    }
+}
+
+
+
+data class ParticleView (
+    var `kind`: kotlin.String, 
+    var `x`: kotlin.Float, 
+    var `y`: kotlin.Float, 
+    var `w`: kotlin.Float, 
+    var `h`: kotlin.Float, 
+    var `alphaFraction`: kotlin.Float
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeParticleView: FfiConverterRustBuffer<ParticleView> {
+    override fun read(buf: ByteBuffer): ParticleView {
+        return ParticleView(
+            FfiConverterString.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ParticleView) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterFloat.allocationSize(value.`x`) +
+            FfiConverterFloat.allocationSize(value.`y`) +
+            FfiConverterFloat.allocationSize(value.`w`) +
+            FfiConverterFloat.allocationSize(value.`h`) +
+            FfiConverterFloat.allocationSize(value.`alphaFraction`)
+    )
+
+    override fun write(value: ParticleView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterFloat.write(value.`x`, buf)
+            FfiConverterFloat.write(value.`y`, buf)
+            FfiConverterFloat.write(value.`w`, buf)
+            FfiConverterFloat.write(value.`h`, buf)
+            FfiConverterFloat.write(value.`alphaFraction`, buf)
     }
 }
 
@@ -6875,6 +7793,165 @@ public object FfiConverterTypeBeatState: FfiConverterRustBuffer<BeatState> {
     override fun allocationSize(value: BeatState) = 4UL
 
     override fun write(value: BeatState, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+sealed class BrainCommand {
+    
+    data class Say(
+        val `category`: kotlin.String, 
+        val `durationMs`: kotlin.Long) : BrainCommand() {
+        companion object
+    }
+    
+    object Purr : BrainCommand()
+    
+    
+    object SavePos : BrainCommand()
+    
+    
+    object HideForFlee : BrainCommand()
+    
+    
+    object SchedulePetHold : BrainCommand()
+    
+    
+    object CancelPetHold : BrainCommand()
+    
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBrainCommand : FfiConverterRustBuffer<BrainCommand>{
+    override fun read(buf: ByteBuffer): BrainCommand {
+        return when(buf.getInt()) {
+            1 -> BrainCommand.Say(
+                FfiConverterString.read(buf),
+                FfiConverterLong.read(buf),
+                )
+            2 -> BrainCommand.Purr
+            3 -> BrainCommand.SavePos
+            4 -> BrainCommand.HideForFlee
+            5 -> BrainCommand.SchedulePetHold
+            6 -> BrainCommand.CancelPetHold
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: BrainCommand) = when(value) {
+        is BrainCommand.Say -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`category`)
+                + FfiConverterLong.allocationSize(value.`durationMs`)
+            )
+        }
+        is BrainCommand.Purr -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is BrainCommand.SavePos -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is BrainCommand.HideForFlee -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is BrainCommand.SchedulePetHold -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is BrainCommand.CancelPetHold -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: BrainCommand, buf: ByteBuffer) {
+        when(value) {
+            is BrainCommand.Say -> {
+                buf.putInt(1)
+                FfiConverterString.write(value.`category`, buf)
+                FfiConverterLong.write(value.`durationMs`, buf)
+                Unit
+            }
+            is BrainCommand.Purr -> {
+                buf.putInt(2)
+                Unit
+            }
+            is BrainCommand.SavePos -> {
+                buf.putInt(3)
+                Unit
+            }
+            is BrainCommand.HideForFlee -> {
+                buf.putInt(4)
+                Unit
+            }
+            is BrainCommand.SchedulePetHold -> {
+                buf.putInt(5)
+                Unit
+            }
+            is BrainCommand.CancelPetHold -> {
+                buf.putInt(6)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+enum class BrainState {
+    
+    IDLE,
+    WALK,
+    SLEEP,
+    FLY,
+    DRAG,
+    PET,
+    FLEE;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBrainState: FfiConverterRustBuffer<BrainState> {
+    override fun read(buf: ByteBuffer) = try {
+        BrainState.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: BrainState) = 4UL
+
+    override fun write(value: BrainState, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -7630,6 +8707,38 @@ public object FfiConverterOptionalUByte: FfiConverterRustBuffer<kotlin.UByte?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalFloat: FfiConverterRustBuffer<kotlin.Float?> {
+    override fun read(buf: ByteBuffer): kotlin.Float? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterFloat.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Float?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterFloat.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Float?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterFloat.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
     override fun read(buf: ByteBuffer): kotlin.String? {
         if (buf.get().toInt() == 0) {
@@ -7790,6 +8899,34 @@ public object FfiConverterOptionalTypeClip: FfiConverterRustBuffer<Clip?> {
 /**
  * @suppress
  */
+public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
+    override fun read(buf: ByteBuffer): List<kotlin.String> {
+        val len = buf.getInt()
+        return List<kotlin.String>(len) {
+            FfiConverterString.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.String>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterString.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.String>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeBodyCell: FfiConverterRustBuffer<List<BodyCell>> {
     override fun read(buf: ByteBuffer): List<BodyCell> {
         val len = buf.getInt()
@@ -7902,6 +9039,34 @@ public object FfiConverterSequenceTypeObstacleView: FfiConverterRustBuffer<List<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeParticleView: FfiConverterRustBuffer<List<ParticleView>> {
+    override fun read(buf: ByteBuffer): List<ParticleView> {
+        val len = buf.getInt()
+        return List<ParticleView>(len) {
+            FfiConverterTypeParticleView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ParticleView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeParticleView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ParticleView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeParticleView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypePreviewCell: FfiConverterRustBuffer<List<PreviewCell>> {
     override fun read(buf: ByteBuffer): List<PreviewCell> {
         val len = buf.getInt()
@@ -7976,6 +9141,34 @@ public object FfiConverterSequenceTypeSweepTone: FfiConverterRustBuffer<List<Swe
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeSweepTone.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBrainCommand: FfiConverterRustBuffer<List<BrainCommand>> {
+    override fun read(buf: ByteBuffer): List<BrainCommand> {
+        val len = buf.getInt()
+        return List<BrainCommand>(len) {
+            FfiConverterTypeBrainCommand.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BrainCommand>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBrainCommand.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BrainCommand>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBrainCommand.write(it, buf)
         }
     }
 } fun `applyDecay`(`snapshot`: TgSnapshot, `nowMs`: kotlin.Long): TgDecay {
@@ -8068,6 +9261,18 @@ public object FfiConverterSequenceTypeSweepTone: FfiConverterRustBuffer<List<Swe
     )
     }
     
+
+        /**
+         * Ячейки паттерна частицы в клетках сетки (1x1) — для карточек «Пар» и эффектов.
+         */ fun `patternCells`(`kind`: kotlin.String): List<BodyCell> {
+            return FfiConverterSequenceTypeBodyCell.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_pattern_cells(
+        FfiConverterString.lower(`kind`),_status)
+}
+    )
+    }
+    
  fun `pickPhrase`(`lang`: kotlin.String, `category`: kotlin.String, `seed`: kotlin.Long): kotlin.String? {
             return FfiConverterOptionalString.lift(
     uniffiRustCall() { _status ->
@@ -8100,6 +9305,108 @@ public object FfiConverterSequenceTypeSweepTone: FfiConverterRustBuffer<List<Swe
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sleep_pile_cells(
         FfiConverterInt.lower(`paletteIndex`),_status)
+}
+    )
+    }
+    
+ fun `spriteBodyColor`(`index`: kotlin.Int): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_body_color(
+        FfiConverterInt.lower(`index`),_status)
+}
+    )
+    }
+    
+ fun `spriteCount`(): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_count(
+        _status)
+}
+    )
+    }
+    
+ fun `spriteEyeColor`(`index`: kotlin.Int): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_eye_color(
+        FfiConverterInt.lower(`index`),_status)
+}
+    )
+    }
+    
+ fun `spriteGridH`(): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_grid_h(
+        _status)
+}
+    )
+    }
+    
+ fun `spriteGridW`(): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_grid_w(
+        _status)
+}
+    )
+    }
+    
+ fun `spriteName`(`index`: kotlin.Int): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_name(
+        FfiConverterInt.lower(`index`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Цвет частицы по кодпоинту символа; -1, если символа в паттерне нет.
+         */ fun `spriteParticleColor`(`kind`: kotlin.String, `code`: kotlin.Int): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_particle_color(
+        FfiConverterString.lower(`kind`),FfiConverterInt.lower(`code`),_status)
+}
+    )
+    }
+    
+ fun `spriteParticleRows`(`kind`: kotlin.String): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_particle_rows(
+        FfiConverterString.lower(`kind`),_status)
+}
+    )
+    }
+    
+ fun `spriteParticleScale`(`kind`: kotlin.String, `unit`: kotlin.Float): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_particle_scale(
+        FfiConverterString.lower(`kind`),FfiConverterFloat.lower(`unit`),_status)
+}
+    )
+    }
+    
+ fun `spriteSizes`(): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_sizes(
+        _status)
+}
+    )
+    }
+    
+ fun `spriteUnitDp`(`sizeIndex`: kotlin.Int): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_clawd_core_fn_func_sprite_unit_dp(
+        FfiConverterInt.lower(`sizeIndex`),_status)
 }
     )
     }
