@@ -283,6 +283,10 @@ class TamagotchiActivity : Activity() {
     private fun styleDialog(dlg: AlertDialog) {
         dlg.setOnShowListener {
             dlg.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            // Кнопки диалогов — обычным регистром, не капсом темы Material.
+            dlg.getButton(AlertDialog.BUTTON_NEGATIVE)?.isAllCaps = false
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE)?.isAllCaps = false
+            dlg.getButton(AlertDialog.BUTTON_NEUTRAL)?.isAllCaps = false
         }
     }
 
