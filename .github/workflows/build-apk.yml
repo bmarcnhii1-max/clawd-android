@@ -81,6 +81,15 @@ jobs:
           printf 'storeFile=clawd-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
 
+      # Rust core is the source of truth: fail fast if its tests break.
+      # The APK itself links the committed .so from jniLibs (rebuilt locally
+      # via ./build.ps1), so CI does not need the Android Rust targets.
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run clawd-core tests
+        run: cargo test --manifest-path rust/clawd-core/Cargo.toml
+
       - name: Build APK
         run: |
           if [ -f keystore.properties ]; then

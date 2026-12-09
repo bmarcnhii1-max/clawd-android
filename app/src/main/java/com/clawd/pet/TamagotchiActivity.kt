@@ -362,8 +362,7 @@ class TamagotchiActivity : Activity() {
         fun finish(win: Boolean) {
             if (over) return
             stop()
-            prefs.tgEnergy = (prefs.tgEnergy - 1).coerceAtLeast(0)
-            if (win) prefs.tgMood = (prefs.tgMood + 3).coerceAtMost(Tg.MAX)
+            applyGameResult("catch", win)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(
                 this,
@@ -446,11 +445,11 @@ class TamagotchiActivity : Activity() {
                 if (done) return@setOnClickListener
                 done = true
                 if (game.pick(i.toUByte())) {
-                    prefs.tgHunger = (prefs.tgHunger + 3).coerceAtMost(Tg.MAX)
+                    applyGameResult("cups", true)
                     result.text = ti["tg_cups_win"] as String
                     PetSounds.chirp(this)
                 } else {
-                    prefs.tgMood = (prefs.tgMood - 1).coerceAtLeast(0)
+                    applyGameResult("cups", false)
                     result.text = "${ti["tg_cups_lose"]} (${hide + 1})"
                 }
                 prefs.tgUpdatedAt = System.currentTimeMillis()
@@ -508,8 +507,7 @@ class TamagotchiActivity : Activity() {
         fun win() {
             if (over) return
             stop()
-            prefs.tgMood = (prefs.tgMood + 2).coerceAtMost(Tg.MAX)
-            prefs.tgEnergy = (prefs.tgEnergy + 1).coerceAtMost(Tg.MAX)
+            applyGameResult("simon", true)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(this, ti["tg_simon_win"] as String, Toast.LENGTH_SHORT).show()
             PetSounds.chirp(this)
@@ -611,7 +609,7 @@ class TamagotchiActivity : Activity() {
         fun win() {
             if (over) return
             stop()
-            prefs.tgEnergy = (prefs.tgEnergy + 3).coerceAtMost(Tg.MAX)
+            applyGameResult("hold", true)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(this, ti["tg_hold_win"] as String, Toast.LENGTH_SHORT).show()
             PetSounds.chirp(this)
@@ -689,7 +687,7 @@ class TamagotchiActivity : Activity() {
         fun win() {
             if (over) return
             stop()
-            prefs.tgMood = (prefs.tgMood + 2).coerceAtMost(Tg.MAX)
+            applyGameResult("aim", true)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(this, ti["tg_aim_win"] as String, Toast.LENGTH_SHORT).show()
             PetSounds.chirp(this)
@@ -769,8 +767,7 @@ class TamagotchiActivity : Activity() {
         fun win() {
             if (over) return
             stop()
-            prefs.tgMood = (prefs.tgMood + 2).coerceAtMost(Tg.MAX)
-            prefs.tgEnergy = (prefs.tgEnergy + 1).coerceAtMost(Tg.MAX)
+            applyGameResult("beat", true)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(this, ti["tg_beat_win"] as String, Toast.LENGTH_SHORT).show()
             PetSounds.chirp(this)
@@ -847,7 +844,7 @@ class TamagotchiActivity : Activity() {
         fun win() {
             if (over) return
             stop()
-            prefs.tgHunger = (prefs.tgHunger + 3).coerceAtMost(Tg.MAX)
+            applyGameResult("moment", true)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(this, ti["tg_moment_win"] as String, Toast.LENGTH_SHORT).show()
             PetSounds.chirp(this)
@@ -950,7 +947,7 @@ class TamagotchiActivity : Activity() {
         fun win() {
             if (over) return
             stop()
-            prefs.tgMood = (prefs.tgMood + 2).coerceAtMost(Tg.MAX)
+            applyGameResult("mirror", true)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(this, ti["tg_mirror_win"] as String, Toast.LENGTH_SHORT).show()
             PetSounds.chirp(this)
@@ -1030,8 +1027,7 @@ class TamagotchiActivity : Activity() {
             if (over) return
             over = true
             loop?.let { handler.removeCallbacks(it) }
-            prefs.tgEnergy = (prefs.tgEnergy - 1).coerceAtLeast(0)
-            if (win) prefs.tgMood = (prefs.tgMood + 3).coerceAtMost(Tg.MAX)
+            applyGameResult("jump", win)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(
                 this,
@@ -1162,8 +1158,7 @@ class TamagotchiActivity : Activity() {
         fun finish() {
             if (over) return
             over = true
-            prefs.tgEnergy = (prefs.tgEnergy - 1).coerceAtLeast(0)
-            prefs.tgMood = (prefs.tgMood + 3).coerceAtMost(Tg.MAX)
+            applyGameResult("pairs", true)
             prefs.tgUpdatedAt = System.currentTimeMillis()
             Toast.makeText(this, ti["tg_pairs_win"] as String, Toast.LENGTH_SHORT).show()
             PetSounds.chirp(this)
@@ -1209,7 +1204,7 @@ class TamagotchiActivity : Activity() {
             .digest(code.toByteArray(Charsets.UTF_8))
         val hex = digest.joinToString("") { "%02x".format(it) }
         // hashFor принимает целевую жизнь (текущая + 1, она сейчас и оживает).
-        if (hex != Secret.hashFor(prefs.tgLives + 1)) {
+        if (hex != RustCore.secretHashFor(prefs.tgLives + 1)) {
             Toast.makeText(this, I18n.str(lang, "tg_wrong"), Toast.LENGTH_SHORT).show()
             return
         }
@@ -1342,6 +1337,25 @@ class TamagotchiActivity : Activity() {
         tvHunger.text = ti["tg_hunger"] as String
         tvEnergy.text = ti["tg_energy"] as String
         tvHealth.text = ti["tg_health"] as String
+    }
+
+    /** Награды мини-игр считает Rust (game_result), здесь только запись в prefs. */
+    private fun applyGameResult(game: String, won: Boolean) {
+        val snapshot = TgSnapshot(
+            hunger = prefs.tgHunger,
+            mood = prefs.tgMood,
+            energy = prefs.tgEnergy,
+            health = prefs.tgHealth,
+            sleeping = prefs.tgSleeping,
+            alive = prefs.tgAlive,
+            updatedAt = prefs.tgUpdatedAt,
+            lastCare = prefs.tgLastCare,
+        )
+        val r = RustCore.gameResult(snapshot, game, won) ?: return
+        prefs.batchTg(
+            r.hunger, r.mood, r.energy, r.health,
+            r.sleeping, r.alive, r.updatedAt, r.lastCare,
+        )
     }
 
     private fun stat(bar: ProgressBar, valView: TextView, value: Int) {
