@@ -226,4 +226,5 @@ The desktop version has an optional AI chat layer. **This port deliberately does
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+Licensed under the ApacheNC License, Version 1.0 (Apache-2.0 + No Anthropic).
+See [LICENSE](LICENSE).

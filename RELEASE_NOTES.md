@@ -107,4 +107,4 @@ gradle :app:assembleDebug
 - Код воскрешения в тамагочи: SHA-256 хеши лежат в `Secret.kt`, открытых секретов в приложении нет.
 - Репозиторий: https://github.com/bmarcnhii1-max/clawd-android
 
-MIT License.
+ApacheNC License, Version 1.0 (Apache-2.0 + No Anthropic).

@@ -226,4 +226,4 @@ clawd-android/
 
 ## Лицензия
 
-MIT. Подробнее в [LICENSE](LICENSE).
+ApacheNC License, Version 1.0 (Apache-2.0 + No Anthropic). Подробнее — в [LICENSE](LICENSE).
