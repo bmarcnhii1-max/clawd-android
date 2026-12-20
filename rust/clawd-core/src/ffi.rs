@@ -1054,7 +1054,7 @@ mod tests {
     fn sprite_exports_match_data() {
         assert_eq!(sprite_count(), 9);
         assert_eq!(sprite_sizes(), 4);
-        assert_eq!(sprite_name(0), "Claude");
+        assert_eq!(sprite_name(0), "Оранжевый");
         assert_eq!(sprite_unit_dp(-1), 9);
         assert_eq!(sprite_body_color(0), 0xFFD97757u32 as i32);
         assert_eq!(sprite_grid_w(), 18);

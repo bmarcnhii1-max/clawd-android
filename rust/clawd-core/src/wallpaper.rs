@@ -218,7 +218,7 @@ mod tests {
             let b = (palette.body & 0xFF) as u8;
             assert_eq!(nearest_palette(r, g, b), i);
         }
-        // Первый индекс палитры: Claude 0xD97757.
+        // Первый индекс палитры: 0xD97757.
         assert_eq!(nearest_palette(0xD9, 0x77, 0x57), 0);
     }
 }

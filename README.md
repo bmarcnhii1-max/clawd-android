@@ -24,7 +24,7 @@ Since v1.5.0 all of the app's logic lives in a **Rust core** (`rust/clawd-core`,
 - **Tamagotchi mode** — a second screen with a full life cycle: mood, food, energy and health meters, feeding, playing, sleeping, death by neglect, and **10 mini-games** (Catch me, Cups, Simon, Still time, Aim, Beat, Moment, Mirror, Jump, Pairs) whose logic and rewards live in the Rust core. Reviving needs a secret code; only its SHA-256 hashes are stored, in Rust.
 - **Pixel sprite 1:1 with the desktop version**: paws, arms, eyes, blush, squash-and-stretch — the sprite data and body geometry are Rust tables.
 - **2 languages** for phrases and the whole UI: RU / EN (UI strings are a Rust table too).
-- **4 sizes and 9 colors** (Claude, Mint, Lavender, Sky, Pink, Graphite, Terracotta, Teal, Magma) with a live animated preview in the settings.
+- **4 sizes and 9 colors** (Orange, Mint, Lavender, Sky, Pink, Graphite, Terracotta, Teal, Magma) with a live animated preview in the settings.
 - **Toggles** — "Wanders around" (off by default, saves battery), "Talks", "Gravity", "Dances to music".
 - **Position is remembered**; the pet never climbs onto the launcher dock or the navigation bar. The "Reset position" button returns it to the corner.
 - **Keeps working with the screen off** (mirroring via `scrcpy`): the pet stays visible in the mirror window but does not waste battery wandering — the Rust brain is event-driven and draws zero frames with the screen off.

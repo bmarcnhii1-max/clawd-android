@@ -252,12 +252,12 @@ pub const EN_STRINGS: &[(&str, &str)] = &[
 
 pub const RU_LISTS: &[(&str, &[&str])] = &[
     ("sizes", &["Кроха", "Мал", "Сред", "Бол"]),
-    ("colors", &["Claude", "Мятный", "Лавандовый", "Небесный", "Розовый", "Графит", "Терракот", "Морская волна", "Магма"]),
+    ("colors", &["Оранжевый", "Мятный", "Лавандовый", "Небесный", "Розовый", "Графит", "Терракот", "Морская волна", "Магма"]),
 ];
 
 pub const EN_LISTS: &[(&str, &[&str])] = &[
     ("sizes", &["XS", "S", "M", "L"]),
-    ("colors", &["Claude", "Mint", "Lavender", "Sky", "Pink", "Graphite", "Terracotta", "Teal", "Magma"]),
+    ("colors", &["Orange", "Mint", "Lavender", "Sky", "Pink", "Graphite", "Terracotta", "Teal", "Magma"]),
 ];
 
 // Строки интерфейса RU/EN: единственная копия данных интерфейса.

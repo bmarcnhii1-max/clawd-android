@@ -12,7 +12,7 @@ pub struct Palette {
 }
 
 pub const PALETTES: [Palette; 9] = [
-    Palette { name: "Claude", body: 0xFFD97757, eye: 0xFF1A1A1A },
+    Palette { name: "Оранжевый", body: 0xFFD97757, eye: 0xFF1A1A1A },
     Palette { name: "Мятный", body: 0xFF4FBF98, eye: 0xFF12241D },
     Palette { name: "Лавандовый", body: 0xFF9B8AEE, eye: 0xFF1B1631 },
     Palette { name: "Небесный", body: 0xFF4FA8E8, eye: 0xFF0E1C29 },
@@ -127,8 +127,8 @@ mod tests {
     }
 
     #[test]
-    fn first_palette_is_claude() {
-        assert_eq!(PALETTES[0].name, "Claude");
+    fn first_palette_is_orange() {
+        assert_eq!(PALETTES[0].name, "Оранжевый");
         assert_eq!(PALETTES[0].body, 0xFFD97757);
         assert_eq!(PALETTES[0].eye, 0xFF1A1A1A);
     }
